@@ -502,10 +502,10 @@ void ShizukuEngine::DrawSpriteRect
 	req.model = mSprite.get();
 	req.pos = { pos.x,pos.y,0 };
 
-	req.uvOffset.x = srcPos.x / size.x;
-	req.uvOffset.y = srcPos.y / size.y;
+	req.uvOffset.x = srcPos.x / mTextureManager.GetTextureSize(textureIndex).x;
+	req.uvOffset.y = srcPos.y / mTextureManager.GetTextureSize(textureIndex).y;
 	req.uvSize.x = srcSize.x / mTextureManager.GetTextureSize(textureIndex).x;
-	req.uvSize.y = srcSize.x / mTextureManager.GetTextureSize(textureIndex).y;
+	req.uvSize.y = srcSize.y/ mTextureManager.GetTextureSize(textureIndex).y;
 
 	req.scale = { size.x,size.y,0 };
 	req.rot = { 0,0,rot };
