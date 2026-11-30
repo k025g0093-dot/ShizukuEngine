@@ -37,6 +37,8 @@ public:
 	Vector2 GetLeftTop()const { return textureLeftTop; }
 	Vector2 GetTexSize()const { return textureSize; }
 
+	const Vector2 GetTextureSize(uint32_t textureIndex);
+
 private://プライベート関数
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> CreateTextureResource(const DirectX::TexMetadata& metadata);

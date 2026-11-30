@@ -10,7 +10,6 @@ struct VertexShaderOutput
     float3 tangent : TANGENT0;
     float3 worldPosition : POSITION0;
     float4 color : COLOR0;
-
 };
 
 struct InstanceData
