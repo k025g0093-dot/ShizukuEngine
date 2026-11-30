@@ -44,10 +44,14 @@ void ShizukuEngine::Initialize(int width, int Height) {
 	);
 
 	mTextureManager.LoadTexture("resources/white1x1.png");
-
+	/*ライトマネージャーの初期化*/
 	mLightManager.Initialize(mDX12Context.GetDevice());
+	/*モデルマネージャーの初期化*/
 	mModelManager.Initialize(mDX12Context.GetDevice(), &mTextureManager);
+	/*ランダムエンジンの初期化*/
+	mRandomEngine = new RandomEngine();
 
+	/*テクスチャのRTVの作成*/
 	mRenderTexture.CreateSceneRtv(
 		mDX12Context.GetDevice(),
 		&mTextureManager,
@@ -64,6 +68,8 @@ void ShizukuEngine::Initialize(int width, int Height) {
 		&mDX12Context,
 		&mRenderTexture);
 
+
+	/*マウス固定機能*/
 	//mInput.SetWindou(mWinApp.GetHwnd());
 
 
@@ -105,10 +111,12 @@ int ShizukuEngine::LoadSkinnedModel(const std::string& filePath) {
 }
 
 SoundData ShizukuEngine::LoadSound(const char* filePath) {
+	/*サウンドのロード関数*/
 	return mSound->SoundLoad(filePath);
 }
 
 void ShizukuEngine::SoundPlay(SoundData soundData) {
+	/*音楽再生*/
 	mSound->SoundPlayer(soundData);
 }
 
@@ -183,30 +191,115 @@ int ShizukuEngine::CreateAnimator(int animation) {
 	if (animation < 0) { return -1; }
 	auto animator = std::make_unique<Animator>();
 	animator->Initialize(mAnimations[animation].get());
-	mAnimator.push_back(std::move(animator));
+	mAnimators.push_back(std::move(animator));
 
-	mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimator.size()));
-	return static_cast<int>(mAnimator.size()) - 1;
+	mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
+	return static_cast<int>(mAnimators.size()) - 1;
 }
 
-void ShizukuEngine::ChangeAnimation(int animators,int animation, bool isRooped) {
-	
-	if (animators < 0 || animators >= (int)mAnimator.size()) {return ;}
-	mAnimator[animators]->PlayAnimation(mAnimations[animation].get(), isRooped);
+void ShizukuEngine::ChangeAnimation(int animators, int animation, bool isRooped) {
+	/*アニメーション切り替え時に変える先にアニメーションが存在するかの確認*/
+	/*無ければ早期return*/
+	if (animators < 0 || animators >= (int)mAnimators.size()) { return; }
+	mAnimators[animators]->PlayAnimation(mAnimations[animation].get(), isRooped);
 }
+
+int ShizukuEngine::GetBoneIndex(int skinnedModel, const std::string& boneName) {
+
+	SkinnedModel* skineed{};
+	skineed = mModelManager.GetSkinned(skinnedModel);
+
+	if (skineed == nullptr) { return -1; }
+	const std::map<std::string, BoneInFo>& boneInFo = skineed->GetBoneInFoMap();
+
+	auto it = boneInFo.find(boneName);
+	if (it != boneInFo.end()) {
+		return it->second.id;
+	}
+	return -1;
+}
+
+
+Matrix4x4 ShizukuEngine::GetSocketMatrix(
+	int boneIndex, int boneSlot,
+	const Vector3& pos, const Vector3& rot, const Vector3& scale,
+	const Vector3& actorPos, const Vector3& actorRot, const Vector3& actorScale
+) {
+
+	Matrix4x4 actorWorldMatrix = MakeAffineMatrix(actorScale, actorRot, actorPos);
+	/*武器などの持ち物の行列*/
+	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);
+
+	/*対象になるボーンの行列*/
+	Matrix4x4 boneWorldMatrix = mAnimators[boneSlot]->GetBoneWorldMatrix(boneIndex, MakeIdentity4x4());
+
+	if (boneSlot<0 || boneSlot>mAnimators.size() ||
+		boneIndex<0 || boneIndex>kMaxBones) {
+		return Multiply(worldMat, actorWorldMatrix);
+	}
+
+
+	/*各軸のレングスを計算*/
+	float lengthX = std::sqrt(
+		boneWorldMatrix.m[0][0] * boneWorldMatrix.m[0][0] +
+		boneWorldMatrix.m[0][1] * boneWorldMatrix.m[0][1] +
+		boneWorldMatrix.m[0][2] * boneWorldMatrix.m[0][2]
+	);
+
+	float lengthY = std::sqrt(
+		boneWorldMatrix.m[1][0] * boneWorldMatrix.m[1][0] +
+		boneWorldMatrix.m[1][1] * boneWorldMatrix.m[1][1] +
+		boneWorldMatrix.m[1][2] * boneWorldMatrix.m[1][2]
+	);
+
+	float lengthZ = std::sqrt(
+		boneWorldMatrix.m[2][0] * boneWorldMatrix.m[2][0] +
+		boneWorldMatrix.m[2][1] * boneWorldMatrix.m[2][1] +
+		boneWorldMatrix.m[2][2] * boneWorldMatrix.m[2][2]
+	);
+
+	if (lengthX <= 0.0f || lengthY <= 0.0f || lengthZ <= 0.0f) {
+		return Multiply(worldMat, boneWorldMatrix);
+	}
+
+	/*Xのレングスと1行目と割る*/
+	boneWorldMatrix.m[0][0] = boneWorldMatrix.m[0][0] / lengthX;
+	boneWorldMatrix.m[0][1] = boneWorldMatrix.m[0][1] / lengthX;
+	boneWorldMatrix.m[0][2] = boneWorldMatrix.m[0][2] / lengthX;
+
+	/*Yのレングスと2行目と割る*/
+	boneWorldMatrix.m[1][0] = boneWorldMatrix.m[1][0] / lengthY;
+	boneWorldMatrix.m[1][1] = boneWorldMatrix.m[1][1] / lengthY;
+	boneWorldMatrix.m[1][2] = boneWorldMatrix.m[1][2] / lengthY;
+
+	/*Zのレングスと3行目と割る*/
+	boneWorldMatrix.m[2][0] = boneWorldMatrix.m[2][0] / lengthZ;
+	boneWorldMatrix.m[2][1] = boneWorldMatrix.m[2][1] / lengthZ;
+	boneWorldMatrix.m[2][2] = boneWorldMatrix.m[2][2] / lengthZ;
+
+	/*キャラクターの行列*/
+
+	return Multiply(worldMat, Multiply(boneWorldMatrix, actorWorldMatrix));
+}
+
+
 
 void ShizukuEngine::Update() {
 
+	/*デルタタイマーの更新*/
 	mClock.Update();
 	const float deltaTime = mClock.GetDeltaTime();
 
+	/*入力処理の更新*/
 	mInput.Update();
 
+	/*エミッターの更新*/
 	for (EmitterSlot& slot : mEmitters) {
 		slot.emitter->Update(deltaTime);
 	}
 
-	for (auto& animator : mAnimator) {
+	/*アニメーションの更新*/
+	for (auto& animator : mAnimators) {
 		animator->UpdateAnimation(deltaTime);
 	}
 }
@@ -228,11 +321,11 @@ void ShizukuEngine::PreDraw()
 
 void ShizukuEngine::PostDraw()
 {
-
+	/*エミッターの描画を持ってくる*/
 	DrawEmitter();
 #ifdef USE_IMGUI
 
-	//ライトのGUI（ImGuiのフレーム中に呼ぶ）
+	//各GUIwindowの更新
 	mLightWindow.update(&mLightManager);
 	mCameraWindow.update(&mCamera);
 	mModelWindow.update(&mModelManager);
@@ -252,17 +345,19 @@ void ShizukuEngine::PostDraw()
 	stats.lightCount = mLightManager.GetActiveLightCount();
 	mDebugWindow.Update(stats);
 #endif // USE_IMGUI
-
+	/*マトリックスの作成*/
 	Matrix4x4 view = mCamera.GetViewMatrix();
 	Matrix4x4 proj = mCamera.GetProjectionMatrix((float)mWidth, (float)mHeight);
 	mViewProjectionMatrix = Multiply(view, proj);
 	Vector3 cameraTranslate = mCamera.transform.translate;
 	Matrix4x4 billBoard = mCamera.GetBillboardMatrix();
 
-	for (int it = 0; it < mAnimator.size(); it++) {
-		mRenderRequests.SetBoneMatrices(mAnimator[it]->GetAnimationMatrix(), it);
+	/*アニメーションのボーンのマトリックスをアニメータの数だけ詰める*/
+	for (int it = 0; it < mAnimators.size(); it++) {
+		mRenderRequests.SetBoneMatrices(mAnimators[it]->GetAnimationMatrix(), it);
 	}
 
+	/*レンダーリクエストを集める*/
 	mRenderRequests.RenderAllRequests(
 		mDX12Context.GetCommandList(),
 		mViewProjectionMatrix,
@@ -283,6 +378,7 @@ void ShizukuEngine::PostDraw()
 	mImGuiManager.RenderPlatformWindows();
 #endif // USE_IMGUI
 
+	/*FPSの固定*/
 	mClock.UpdateFixFPS();
 
 }
@@ -383,6 +479,44 @@ void ShizukuEngine::DrawSprite
 }
 #pragma endregion
 
+#pragma region 画像描画関数
+
+void ShizukuEngine::DrawSpriteRect
+(
+	const Vector2& pos,
+	const Vector2 srcPos,
+	const Vector2 srcSize,
+	const float rot,
+	const Vector2 size,
+	const Vector4 color,
+	int textureIndex
+) {
+	if (!mSprite) {
+		mSprite = std::make_unique<Sprite>();
+		mSprite->Initialization(mDX12Context.GetDevice());
+	}
+
+
+
+	DrawRequest req;
+	req.model = mSprite.get();
+	req.pos = { pos.x,pos.y,0 };
+
+	req.uvOffset.x = srcPos.x / size.x;
+	req.uvOffset.y = srcPos.y / size.y;
+	req.uvSize.x = srcSize.x / mTextureManager.GetTextureSize(textureIndex).x;
+	req.uvSize.y = srcSize.x / mTextureManager.GetTextureSize(textureIndex).y;
+
+	req.scale = { size.x,size.y,0 };
+	req.rot = { 0,0,rot };
+	req.color = color;
+	req.textureIndex = textureIndex;
+	req.lightId = 1;
+	req.isSprit = true;
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
 #pragma region 3Dモデル描画関数
 
 void ShizukuEngine::DrawModel
@@ -392,7 +526,7 @@ void ShizukuEngine::DrawModel
 	const Vector3& rot,
 	const Vector3& scale,
 	const Vector4 color,
-	int textureIndx
+	int textureIndex
 ) {
 	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
 	MeshModel* model = mModelManager.Get(modelIndex);
@@ -404,11 +538,39 @@ void ShizukuEngine::DrawModel
 	req.rot = rot;//回転度を渡す
 	req.scale = scale;//スケールを渡す
 	req.color = color;//色を渡す
-	if (textureIndx == -1) {
+	if (textureIndex == -1) {
 		req.textureIndex = model->GetTextureIndex();
 	}
 	else {
-		req.textureIndex = textureIndx;//テクスチャのインデックスを渡す
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region ソケットで使うモデル描画関数
+
+void ShizukuEngine::DrawSocketModel
+(
+	int modelIndex,
+	const Matrix4x4& worldMatrix,
+	const Vector4 color,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	MeshModel* model = mModelManager.Get(modelIndex);
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.color = color;//色を渡す
+	req.useWorldMatrix = true;
+	req.worldMatrix = worldMatrix;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
 	}
 	mRenderRequests.DrawRequestsSubmission(req);
 }
@@ -423,7 +585,7 @@ void ShizukuEngine::DrawModelParticle
 	const Vector3& rot,
 	const Vector3& scale,
 	const Vector4 color,
-	int textureIndx
+	int textureIndex
 ) {
 	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
 	MeshModel* model = mModelManager.Get(modelIndex);
@@ -436,11 +598,11 @@ void ShizukuEngine::DrawModelParticle
 	req.scale = scale;//スケールを渡す
 	req.color = color;//色を渡す
 	req.isParticle = true;
-	if (textureIndx == -1) {
+	if (textureIndex == -1) {
 		req.textureIndex = model->GetTextureIndex();
 	}
 	else {
-		req.textureIndex = textureIndx;//テクスチャのインデックスを渡す
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
 	}
 	mRenderRequests.DrawRequestsSubmission(req);
 }
@@ -456,7 +618,7 @@ void ShizukuEngine::DrawSkinnedModel
 	const Vector3& rot,
 	const Vector3& scale,
 	const Vector4 color,
-	int textureIndx
+	int textureIndex
 ) {
 	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
 	SkinnedModel* model = mModelManager.GetSkinned(modelIndex);
@@ -471,11 +633,11 @@ void ShizukuEngine::DrawSkinnedModel
 	req.scale = scale;//スケールを渡す
 	req.color = color;//色を渡す
 	req.isSkinnedModel = true;
-	if (textureIndx == -1) {
+	if (textureIndex == -1) {
 		req.textureIndex = model->GetTextureIndex();
 	}
 	else {
-		req.textureIndex = textureIndx;//テクスチャのインデックスを渡す
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
 	}
 	mRenderRequests.DrawRequestsSubmission(req);
 }
@@ -513,15 +675,26 @@ std::vector<OBB> ShizukuEngine::CreateAnimationModelOBBsCollision(
 	/*スキン付きモデルを受け取る*/
 	SkinnedModel* model = mModelManager.GetSkinned(modelIndex);
 
-	if (!model) {std::vector<OBB>;}
-	if (boneSlot < 0) {std::vector<OBB>; }
+	if (!model) { std::vector<OBB>; }
+	if (boneSlot < 0) { std::vector<OBB>; }
 
 	/*ワールドマトリックスの作成*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);
 
 	std::vector<OBB>obb{};
 	/*ボーンにつけたOBBを更新する*/
-	obb = UpdateAnimationBoneOBBs(*model, *mAnimator[boneSlot], worldMat);
+	obb = UpdateAnimationBoneOBBs(*model, *mAnimators[boneSlot], worldMat);
+	return obb;
+}
+
+
+OBB ShizukuEngine::CreatModelOBBCollision(
+	const int modelIndex,
+	const Matrix4x4 mat
+) {
+
+	OBB obb{};
+	obb = UpdateMoelOBB(mat, mModelManager.Get(modelIndex)->GetLocalOBB());
 	return obb;
 }
 
@@ -539,6 +712,15 @@ bool ShizukuEngine::IsAnimationOBBToOBB(const std::vector<OBB>& obb1, const OBB&
 
 bool ShizukuEngine::IsOBBToOBB(const OBB& obb1, const OBB& obb2) {
 	return IsOBBToOBBCollision(obb1, obb2);
+}
+
+#pragma endregion
+
+#pragma region ランダムエンジンの関数
+
+float ShizukuEngine::RandomFloat(float min, float max)
+{
+	return mRandomEngine->GetRandomFloat(min, max);
 }
 
 #pragma endregion 
