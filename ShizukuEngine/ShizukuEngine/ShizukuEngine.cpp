@@ -192,7 +192,7 @@ int ShizukuEngine::CreateAnimator(int animation) {
 	auto animator = std::make_unique<Animator>();
 	animator->Initialize(mAnimations[animation].get());
 	/*アニメーターの空きがあるかつフリースロットに空きがある場合は優先的に入れる*/
-	if (mAnimators[animation] == nullptr&&!mFreeAnimatorSlots.empty()) {
+	if (!mFreeAnimatorSlots.empty()) {
 		/*スロットの番号を取得*/
 		int freeSlot = mFreeAnimatorSlots.back();
 		/*スロットからリストを削除*/
