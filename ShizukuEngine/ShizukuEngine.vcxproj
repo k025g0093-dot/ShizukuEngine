@@ -151,6 +151,18 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Game\Enemy\Enemy.cpp" />
+    <ClCompile Include="Game\Enemy\MiniBoss.cpp" />
+    <ClCompile Include="Game\Fade.cpp" />
+    <ClCompile Include="Game\FollowCamera.cpp" />
+    <ClCompile Include="Game\GameClear.cpp" />
+    <ClCompile Include="Game\GameOver.cpp" />
+    <ClCompile Include="Game\GameScene.cpp" />
+    <ClCompile Include="Game\Player\Player.cpp" />
+    <ClCompile Include="Game\Player\PlayerBullet.cpp" />
+    <ClCompile Include="Game\Player\PlayerInputMapper.cpp" />
+    <ClCompile Include="Game\TitleScene.cpp" />
+    <ClCompile Include="Game\SceneManger.cpp" />
     <ClCompile Include="ShizukuEngine\Engine\Collision\BoneCollider.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -202,6 +214,21 @@
     <ClCompile Include="ShizukuEngine\Engine\Model\3DAnimation\SkinnedModel.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Game\Enemy\Enemy.h" />
+    <ClInclude Include="Game\Enemy\EnemyCommand.h" />
+    <ClInclude Include="Game\Enemy\MiniBoss.h" />
+    <ClInclude Include="Game\Fade.h" />
+    <ClInclude Include="Game\FollowCamera.h" />
+    <ClInclude Include="Game\GameClear.h" />
+    <ClInclude Include="Game\GameOver.h" />
+    <ClInclude Include="Game\GameScene.h" />
+    <ClInclude Include="Game\IScene.h" />
+    <ClInclude Include="Game\Player\Player.h" />
+    <ClInclude Include="Game\Player\PlayerBullet.h" />
+    <ClInclude Include="Game\Player\PlayerCommand.h" />
+    <ClInclude Include="Game\Player\PlayerInputMapper.h" />
+    <ClInclude Include="Game\TitleScene.h" />
+    <ClInclude Include="Game\SceneManger.h" />
     <ClInclude Include="ShizukuEngine\Engine\Collision\BoneCollider.h" />
     <ClInclude Include="ShizukuEngine\Engine\Collision\Sapaes.h" />
     <ClInclude Include="ShizukuEngine\Engine\Model\Primitive\Line.h" />
