@@ -115,9 +115,9 @@ SoundData ShizukuEngine::LoadSound(const char* filePath) {
 	return mSound->SoundLoad(filePath);
 }
 
-void ShizukuEngine::SoundPlay(SoundData soundData) {
+void ShizukuEngine::SoundPlay(SoundData soundData,bool loop) {
 	/*音楽再生*/
-	mSound->SoundPlayer(soundData);
+	mSound->SoundPlayer(soundData, loop);
 }
 
 void ShizukuEngine::OnFileDropped(const std::wstring& path) {
