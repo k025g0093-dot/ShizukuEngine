@@ -115,7 +115,7 @@ SoundData ShizukuEngine::LoadSound(const char* filePath) {
 	return mSound->SoundLoad(filePath);
 }
 
-void ShizukuEngine::SoundPlay(SoundData soundData,bool loop) {
+void ShizukuEngine::SoundPlay(SoundData soundData, bool loop) {
 	/*音楽再生*/
 	mSound->SoundPlayer(soundData, loop);
 }
@@ -199,13 +199,14 @@ int ShizukuEngine::CreateAnimator(int animation) {
 		mFreeAnimatorSlots.pop_back();
 		/*該当のスロットにアニメーターを格納*/
 		mAnimators[freeSlot] = std::move(animator);
+		return freeSlot;
 	}
 	else {
 		/*空きがない場合は後ろに追加していく*/
 		mAnimators.push_back(std::move(animator));
+		mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
+		return static_cast<int>(mAnimators.size()) - 1;
 	}
-	mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
-	return static_cast<int>(mAnimators.size()) - 1;
 }
 
 void ShizukuEngine::ChangeAnimation(int animators, int animation, bool isRoped) {
@@ -700,7 +701,7 @@ std::vector<OBB> ShizukuEngine::CreateAnimationModelOBBsCollision(
 
 	if (!model) { std::vector<OBB>; }
 	if (boneSlot < 0) { std::vector<OBB>; }
-	if(mAnimators[boneSlot]==nullptr) { std::vector<OBB>; }
+	if (mAnimators[boneSlot] == nullptr) { std::vector<OBB>; }
 
 	/*ワールドマトリックスの作成*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);
