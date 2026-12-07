@@ -147,8 +147,7 @@ SoundData Sound::SoundLoadMP3(const char* filename)
     // SoundDataに詰めて返す
     SoundData soundData = {};
     soundData.wfex = *pwfex;
-    soundData.pBuffer (soundData);
-    memcpy((this)(soundData.pBuffer), audioData.data(), soundData);
+    soundData.pBuffer=std::move(audioData);
 
     CoTaskMemFree(pwfex);
     return soundData;
@@ -168,8 +167,8 @@ void Sound::SoundPlayer(
     assert(SUCCEEDED(result));
 
     XAUDIO2_BUFFER buf{};
-    buf.pAudioData =soundData.pBuffer;
-    buf.AudioBytes = soundData.bufferSize;
+    buf.pAudioData =soundData.pBuffer.data();
+    buf.AudioBytes =static_cast<UINT32>(soundData.pBuffer.size());
     buf.Flags = XAUDIO2_END_OF_STREAM;
 
     if (loop) {
@@ -183,9 +182,4 @@ void Sound::SoundPlayer(
 void Sound::SoundUnLoad(
     SoundData* soundData)
 {
-
-    delete soundData;
-    soundData->bufferSize = 0;
-    soundData->wfex = {};
-
 }

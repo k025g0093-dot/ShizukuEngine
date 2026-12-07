@@ -3,7 +3,8 @@
 void GameScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
-	mFade = new Fade();
+	//作り直すと、前の Fade は unique_ptr が自動で消す
+	mFade = std::make_unique<Fade>();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
@@ -72,17 +73,17 @@ void GameScene::Draw() {
 
 	mPlayer.Draw(mEngine);
 
-	for (PlayerBullet* bullet : allyBullets) {
+	for (const std::unique_ptr<PlayerBullet>& bullet : allyBullets) {
 		mEngine->DrawModel(
 			bulletModel, bullet->GetPosition(),
 			{ 0.0f, bullet->GetRotationY(), 0.0f },
 			{ 1,1,1 }, { 1,1,1,1 });
 	}
 
-	for (Enemy* enemy : allyEnemys) {
+	for (const std::unique_ptr<Enemy>& enemy : allyEnemys) {
 		enemy->Draw(mEngine);
 	}
-	for (MiniBoss* miniBoss : allyMiniBoss) {
+	for (const std::unique_ptr<MiniBoss>& miniBoss : allyMiniBoss) {
 		miniBoss->Draw(mEngine);
 	}
 
@@ -95,9 +96,9 @@ void GameScene::Run(float dt) {
 	mPlayer.Update(cmd, dt);
 
 	if (mPlayer.IsShotThisFrame()) {
-		PlayerBullet* newBullet = new PlayerBullet();
+		std::unique_ptr<PlayerBullet> newBullet = std::make_unique<PlayerBullet>();
 		newBullet->Initialize(bulletModel, mPlayer.GetPosition(), cmd.aim);
-		AddAllyBullet(newBullet);
+		AddAllyBullet(std::move(newBullet));//持ち主をリストに渡す
 	}
 
 	mEngine->GetCamera().SetCameraPos(
@@ -105,39 +106,28 @@ void GameScene::Run(float dt) {
 	);
 
 
-	allyBullets.remove_if([](PlayerBullet* bullet) {
-		if (!bullet->IsAcctiveFrame()) {
-			delete bullet;
-			return true;
-		}
-		return false;
+	//リストから外すと、unique_ptr が中身を自動で消す（delete は要らない）
+	allyBullets.remove_if([](const std::unique_ptr<PlayerBullet>& bullet) {
+		return !bullet->IsAcctiveFrame();
 		});
 
-	allyEnemys.remove_if([](Enemy* enemy) {
-		if (enemy->GetHp()<0) {
-			delete enemy;
-			return true;
-		}
-		return false;
+	allyEnemys.remove_if([](const std::unique_ptr<Enemy>& enemy) {
+		return enemy->GetHp() < 0;
 		});
 
-	allyMiniBoss.remove_if([](MiniBoss* miniBoss) {
-		if (miniBoss->GetHp()<0) {
-			delete miniBoss;
-			return true;
-		}
-		return false;
+	allyMiniBoss.remove_if([](const std::unique_ptr<MiniBoss>& miniBoss) {
+		return miniBoss->GetHp() < 0;
 		});
 
-	for (PlayerBullet* bullet : allyBullets) {
+	for (const std::unique_ptr<PlayerBullet>& bullet : allyBullets) {
 		bullet->Update(dt);
 	}
 
-	for (Enemy* enemy : allyEnemys) {
+	for (const std::unique_ptr<Enemy>& enemy : allyEnemys) {
 		enemy->Update(mPlayer.GetPosition(), dt);
 	}
 
-	for (MiniBoss* miniBoss : allyMiniBoss) {
+	for (const std::unique_ptr<MiniBoss>& miniBoss : allyMiniBoss) {
 		miniBoss->Update(mPlayer.GetPosition(), dt);
 	}
 
@@ -157,8 +147,8 @@ void GameScene::Run(float dt) {
 
 
 
-void GameScene::AddAllyBullet(PlayerBullet* bullet) {
-	allyBullets.push_back(bullet);
+void GameScene::AddAllyBullet(std::unique_ptr<PlayerBullet> bullet) {
+	allyBullets.push_back(std::move(bullet));
 }
 
 void GameScene::SpwanEnemy() {
@@ -185,13 +175,13 @@ void GameScene::SpwanEnemy() {
 		type = Enemy::Type::kRanged;
 	}
 	// ザコ敵生成
-	Enemy* newEnemy=new Enemy();
+	std::unique_ptr<Enemy> newEnemy = std::make_unique<Enemy>();
 	newEnemy->Initialize(
 		enemyMode, -1,
 		spawnPosition,
 		type
 	);
-	allyEnemys.push_back(newEnemy);
+	allyEnemys.push_back(std::move(newEnemy));
 	mSpawnCount++;
 }
 
@@ -204,12 +194,12 @@ void GameScene::SpwanMiniBoss() {
 	spawnPosition.y = 0.0f;
 	spawnPosition.z = mEngine->RandomFloat(mPlayer.GetPosition().z - 20, mPlayer.GetPosition().z + 20);
 
-	MiniBoss* newMiniBoss = new MiniBoss();
+	std::unique_ptr<MiniBoss> newMiniBoss = std::make_unique<MiniBoss>();
 	newMiniBoss->Initialize(
 		enemyMode, -1,
 		spawnPosition
 	);
-	allyMiniBoss.push_back(newMiniBoss);
+	allyMiniBoss.push_back(std::move(newMiniBoss));
 	mSpawnCount++;
 	
 }
@@ -219,7 +209,7 @@ void GameScene::SpwanMiniBoss() {
 void GameScene::AllCollision() {
 
 	/*敵とプレイヤーの当たり判定*/
-	for (Enemy* enemy : allyEnemys) {
+	for (const std::unique_ptr<Enemy>& enemy : allyEnemys) {
 		OBB enemyObb{};
 		enemyObb.center = enemy->GetPosition();
 		enemyObb.orientations[0] = { 1,0,0 };
@@ -244,14 +234,14 @@ void GameScene::AllCollision() {
 	}
 
 	/*敵とプレイヤーの弾の当たり判定*/
-	for (Enemy* enemy : allyEnemys) {
+	for (const std::unique_ptr<Enemy>& enemy : allyEnemys) {
 		OBB enemyObb{};
 		enemyObb.center = enemy->GetPosition();
 		enemyObb.orientations[0] = { 1,0,0 };
 		enemyObb.orientations[1] = { 0,1,1 };
 		enemyObb.orientations[2] = { 0,0,1 };
 		enemyObb.size = { 1.0f,1.0f,1.0f };
-		for (PlayerBullet* bullet : allyBullets) {
+		for (const std::unique_ptr<PlayerBullet>& bullet : allyBullets) {
 
 			OBB playerBulletObb{};
 			playerBulletObb.center = bullet->GetPosition();
@@ -265,7 +255,7 @@ void GameScene::AllCollision() {
 			}
 		}
 	}
-	for (MiniBoss* miniBoss : allyMiniBoss) {
+	for (const std::unique_ptr<MiniBoss>& miniBoss : allyMiniBoss) {
 		OBB miniBossObb{};
 		miniBossObb.center = miniBoss->GetPosition();
 		miniBossObb.orientations[0] = { 1,0,0 };
@@ -290,14 +280,14 @@ void GameScene::AllCollision() {
 	}
 
 	/*敵とプレイヤーの弾の当たり判定*/
-	for (MiniBoss* miniBoss : allyMiniBoss) {
+	for (const std::unique_ptr<MiniBoss>& miniBoss : allyMiniBoss) {
 		OBB miniBossObb{};
 		miniBossObb.center = miniBoss->GetPosition();
 		miniBossObb.orientations[0] = { 1,0,0 };
 		miniBossObb.orientations[1] = { 0,1,1 };
 		miniBossObb.orientations[2] = { 0,0,1 };
 		miniBossObb.size = { 2.5f,2.5f,2.5f };
-		for (PlayerBullet* bullet : allyBullets) {
+		for (const std::unique_ptr<PlayerBullet>& bullet : allyBullets) {
 
 			OBB playerBulletObb{};
 			playerBulletObb.center = bullet->GetPosition();

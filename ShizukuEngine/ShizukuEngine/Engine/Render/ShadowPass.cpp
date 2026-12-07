@@ -7,8 +7,7 @@ bool ShadowPass::Initialize(
 {
 	//newを行う
 
-	std::unique_ptr<ShadowMapBuffer>buffer = std::make_unique<ShadowMapBuffer>();
-	mShadowMapBuffer = buffer.get();
+	mShadowMapBuffer = std::make_unique<ShadowMapBuffer>();
 	//初期化をして
 	mShadowMapBuffer->Initialize(device, textureManager);
 	mShadowPipelineState=

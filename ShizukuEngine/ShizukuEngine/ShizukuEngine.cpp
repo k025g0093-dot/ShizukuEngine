@@ -41,9 +41,7 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 	mModelManager.Initialize(mDX12Context.GetDevice(), &mTextureManager);
 	/*ランダムエンジンの初期化*/
 
-	std::unique_ptr<RandomEngine>randomEngine = std::make_unique<RandomEngine>();
-
-	mRandomEngine = randomEngine.get();
+	mRandomEngine = std::make_unique<RandomEngine>();
 
 	/*テクスチャのRTVの作成*/
 	mRenderTexture.CreateSceneRtv(
@@ -81,9 +79,7 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 	);
 #endif // USE_IMGUI
 
-	std::unique_ptr<Sound>sound = std::make_unique<Sound>();
-	mSound = sound.get();
-
+	mSound = std::make_unique<Sound>();
 
 #ifdef _DEBUG
 	mDebugLayer.SetupInfoQueue(mDX12Context.GetDevice());
@@ -111,7 +107,7 @@ SoundData ShizukuEngine::LoadSound(const char* filePath) {
 	return mSound->SoundLoad(filePath);
 }
 
-void ShizukuEngine::SoundPlay(SoundData soundData, bool loop) {
+void ShizukuEngine::SoundPlay(const SoundData& soundData, bool loop) {
 	/*音楽再生*/
 	mSound->SoundPlayer(soundData, loop);
 }

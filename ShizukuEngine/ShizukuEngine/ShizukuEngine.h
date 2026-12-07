@@ -88,7 +88,7 @@ public:
 	//--------------------------------------------------------------
 	//音楽再生関数（対応してるのはWAV、MP3）
 	//--------------------------------------------------------------
-	void SoundPlay(SoundData soundData, bool loop = false);
+	void SoundPlay(const SoundData& soundData, bool loop = false);
 
 	//--------------------------------------------------------------
 	//アニメーションスキン付きmodel読み込み関数
@@ -285,7 +285,7 @@ private://各種変数などの初期化
 	TextureManager mTextureManager{};
 	LightManager mLightManager;
 	Input mInput{};
-	Sound* mSound{};
+	std::unique_ptr<Sound>mSound{};
 
 	Animation mAnimation{};
 	Animator mAnimator{};
@@ -331,7 +331,7 @@ private://各種変数などの初期化
 	//デルタタイマーを取得するため
 	Clock mClock;
 
-	RandomEngine* mRandomEngine{};
+	std::unique_ptr<RandomEngine> mRandomEngine{};
 
 	Matrix4x4 mViewProjectionMatrix;
 	Vector3 mShadowCenter{};
