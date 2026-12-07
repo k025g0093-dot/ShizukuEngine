@@ -4,7 +4,7 @@
 using namespace std;
 
 //初期化関数
-void ShizukuEngine::Initialize(int width, int Height,wstring WinName) {
+void ShizukuEngine::Initialize(int width, int Height, wstring WinName) {
 	mHeight = Height;
 	mWidth = width;
 	mWinApp.InitWindow(width, Height, WinName);
@@ -40,7 +40,10 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 	/*モデルマネージャーの初期化*/
 	mModelManager.Initialize(mDX12Context.GetDevice(), &mTextureManager);
 	/*ランダムエンジンの初期化*/
-	mRandomEngine = new RandomEngine();
+
+	std::unique_ptr<RandomEngine>randomEngine = std::make_unique<RandomEngine>();
+
+	mRandomEngine = randomEngine.get();
 
 	/*テクスチャのRTVの作成*/
 	mRenderTexture.CreateSceneRtv(
@@ -78,7 +81,9 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 	);
 #endif // USE_IMGUI
 
-	mSound = new Sound;
+	std::unique_ptr<Sound>sound = std::make_unique<Sound>();
+	mSound = sound.get();
+
 
 #ifdef _DEBUG
 	mDebugLayer.SetupInfoQueue(mDX12Context.GetDevice());
@@ -691,7 +696,7 @@ std::vector<OBB> ShizukuEngine::CreateAnimationModelOBBsCollision(
 
 	if (!model) { std::vector<OBB>; }
 	if (boneSlot < 0) { std::vector<OBB>; }
-	if(mAnimators[boneSlot]==nullptr) { std::vector<OBB>; }
+	if (mAnimators[boneSlot] == nullptr) { std::vector<OBB>; }
 
 	/*ワールドマトリックスの作成*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);
