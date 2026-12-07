@@ -4,118 +4,35 @@
 void SceneManger::Initialize(ShizukuEngine *engine) {
 
 	mEngine = engine;
-	title = new TitleScene;
-	title->Initialize(mEngine);
+	sceneArr[TITLE] = std::make_unique<TitleScene>();
+	sceneArr[GAME] = std::make_unique<GameScene>();
+	sceneArr[CLEAR] = std::make_unique<GameClear>();
+	sceneArr[GAMEOVER] = std::make_unique<GameOver>();
 
+	sceneNo = TITLE;
+	currentSceneNo = sceneNo;
+	//エンジンを受け取り、初期化を行う
+	sceneArr[currentSceneNo]->Initialize(mEngine);
 }
 
+SceneManger::~SceneManger() {}
 
-void SceneManger::ChangeScene() {
+void SceneManger::UpdateScene(float dt) {
 
-	switch (scene) {
-	case Scene::kTitle:
-		if (title->IsFinished()) {
-			scene = Scene::kGame;
-			delete title;
-			title = nullptr;
+	prevSceneNo = currentSceneNo;
+	currentSceneNo= sceneArr[currentSceneNo]->GetSceneNo();
 
-			gameScene = new GameScene;
-			gameScene->Initialize(mEngine);
-		}
-		break;
-	case Scene::kGame:
-
-		if (gameScene->IsClear()) {
-			/*ゲームクリア時の処理*/
-			if (gameScene->IsFinished()) {
-				scene = Scene::kGameClear;
-				delete gameScene;
-				gameScene = nullptr;
-
-				clear = new GameClear;
-				clear->Initialize(mEngine);
-			}
-
-		}
-		else {
-			/*ゲームオーバー時の処理*/
-			if (gameScene->IsFinished()) {
-				scene = Scene::kGameOver;
-				delete gameScene;
-				gameScene = nullptr;
-
-				gameOver = new GameOver;
-				gameOver->Initialize(mEngine);
-			}
-		}
-		break;
-
-	case SceneManger::Scene::kGameOver:
-
-		if (gameOver->IsFinished()) {
-			scene = Scene::kTitle;
-			delete gameOver;
-			gameOver = nullptr;
-
-			title = new TitleScene;
-			title->Initialize(mEngine);
-		}
-
-	default:
-		break;
+	if (prevSceneNo != currentSceneNo) {
+		sceneArr[currentSceneNo]->Initialize(mEngine);
 	}
+
+	/*ゲーム全体の更新処理*/
+	sceneArr[currentSceneNo]->Update(dt);
+
+
 }
 
-
-#pragma region ゲームの更新処理
-void SceneManger::UpdateScene() {
-	switch (scene) {
-	case Scene::kTitle: // タイトル
-
-		title->Update(1.0f / 60.0f);
-		break;
-	case Scene::kGame: // ゲーム中
-
-		gameScene->Update(1.0f / 60.0f);
-		break;
-
-	case Scene::kGameClear: // ゲームクリア
-		clear->Update(1.0f / 60.0f);
-		break;
-
-	case Scene::kGameOver: // ゲームオーバー
-		gameOver->Update(1.0f / 60.0f);
-		break;
-
-	default:
-		break;
-	}
+void SceneManger::DrawModel() {
+	/*描画処理*/
+	sceneArr[currentSceneNo]->Draw();
 }
-#pragma endregion
-
-#pragma region ゲームの描画
-void SceneManger::DrawScene() {
-	switch (scene) {
-	case Scene::kTitle: // タイトル
-
-		title->Draw();
-		break;
-	case Scene::kGame: // ゲーム中
-
-		gameScene->Draw();
-		break;
-	case Scene::kGameClear: // ゲームクリア
-		clear->Draw();
-		break;
-
-	case Scene::kGameOver: // ゲームオーバー
-		gameOver->Draw();
-
-		break;
-
-	default:
-		break;
-	}
-}
-#pragma endregion
-

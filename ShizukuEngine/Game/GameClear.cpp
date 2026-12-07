@@ -25,6 +25,7 @@ void GameClear::Update(float dt) {
 	case Phese::kMain:
 
 		if (mEngine->GetInput().GetKeyDown(VK_SPACE)) {
+			sceneNo = TITLE;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			mPhese=Phese::kFadeOut;
 		}
