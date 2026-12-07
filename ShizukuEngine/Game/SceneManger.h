@@ -3,6 +3,7 @@
 #include "TitleScene.h"
 #include "GameOver.h"
 #include "GameClear.h"
+#include <memory>
 
 class ShizukuEngine;
 
@@ -10,24 +11,21 @@ class SceneManger
 {
 public:
 
+	~SceneManger();
+
 	void Initialize(ShizukuEngine* engine);
 
-	void ChangeScene();
-	void UpdateScene();
-	void DrawScene();
+	void UpdateScene(float dt);
+
+	void DrawModel();
 
 private:
+	int sceneNo;
+	std::unique_ptr<IScene> sceneArr[4];
 
 	ShizukuEngine* mEngine = nullptr;
-
-	GameScene* gameScene = nullptr;
-	TitleScene* title = nullptr;
-	GameClear* clear = nullptr;
-	GameOver* gameOver = nullptr;
-
-	enum class Scene { kUnknown = 0, kTitle, kGame, kGameClear, kGameOver };
-
-	Scene scene = Scene::kTitle;
+	int currentSceneNo;
+	int prevSceneNo;
 
 };
 
