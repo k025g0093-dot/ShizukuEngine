@@ -6,7 +6,9 @@ bool ShadowPass::Initialize(
 	ComPtr<ID3D12RootSignature>& rootSig)
 {
 	//newを行う
-	mShadowMapBuffer = new ShadowMapBuffer();
+
+	std::unique_ptr<ShadowMapBuffer>buffer = std::make_unique<ShadowMapBuffer>();
+	mShadowMapBuffer = buffer.get();
 	//初期化をして
 	mShadowMapBuffer->Initialize(device, textureManager);
 	mShadowPipelineState=
