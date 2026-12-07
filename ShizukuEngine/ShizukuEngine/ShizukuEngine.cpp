@@ -2,25 +2,16 @@
 #include "Collision/BoneCollider.h"
 
 using namespace std;
-//インスタンス初期化
-ShizukuEngine* ShizukuEngine::mInstance = nullptr;
 
-void ShizukuEngine::GetInstance(int width, int Height, wstring WinName) {
-	if (mInstance == nullptr) {
-		//インスタンスがない場合はnewをする
-		mInstance = new ShizukuEngine(Height, width, WinName);
-	}
-}
-
-ShizukuEngine::ShizukuEngine(int width, int Height, wstring WinName) {
+//初期化関数
+void ShizukuEngine::Initialize(int width, int Height,wstring WinName) {
 	mHeight = Height;
 	mWidth = width;
 	mWinApp.InitWindow(width, Height, WinName);
-	Initialize(width, Height);
+	InitializeSystems(width, Height);
 }
 
-//初期化関数
-void ShizukuEngine::Initialize(int width, int Height) {
+void ShizukuEngine::InitializeSystems(int width, int Height) {
 
 	// COM は Windows 機能を使うために先に初期化しておく
 	HRESULT hrCo = CoInitializeEx(0, COINIT_MULTITHREADED);

@@ -52,15 +52,13 @@ class ShizukuEngine
 {
 public:
 
-	//幅、高さの順で入れる
-	ShizukuEngine(int width, int Height, wstring WinName);//インスタンス関数
 	~ShizukuEngine();//メモリ開放
 
-	void GetInstance(int width, int Height, wstring WinName);//インスタンス取得関数
-
-
 	//初期化関数
-	void Initialize(int width, int Height);
+	//幅、高さの順で入れる
+	void Initialize(int width, int Height, wstring WinName);
+
+	void InitializeSystems(int width, int Height);
 
 	//更新処理
 	void Update();
@@ -111,6 +109,15 @@ public:
 	//アニメーション変更作成関数
 	//--------------------------------------------------------------
 	void ChangeAnimation(int animators, int animation, bool isRooped = true);
+
+	//--------------------------------------------------------------
+	//アニメーションが終わったかを返す関数
+	//--------------------------------------------------------------
+	bool  IsAnimationFinished(int animator) {
+		if (animator < 0 || animator >= (int)mAnimators.size()) { return false; }
+		if (mAnimators[animator] == nullptr) { return false; }
+		return mAnimators[animator]->IsAnimationFinished();
+	}
 
 	//--------------------------------------------------------------
 	//アニメーションメモリ開放関数
@@ -304,10 +311,6 @@ private://各種変数などの初期化
 	ImGuiParticleEmitter mImGuiParticleEmitter{};
 
 #endif // USE_IMGUI
-
-
-
-	static ShizukuEngine* mInstance;
 
 
 	std::unique_ptr<TriangleModel> mTriangleModel;
