@@ -4,7 +4,7 @@
 using namespace std;
 
 //初期化関数
-void ShizukuEngine::Initialize(int width, int Height,wstring WinName) {
+void ShizukuEngine::Initialize(int width, int Height, wstring WinName) {
 	mHeight = Height;
 	mWidth = width;
 	mWinApp.InitWindow(width, Height, WinName);
@@ -40,7 +40,8 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 	/*モデルマネージャーの初期化*/
 	mModelManager.Initialize(mDX12Context.GetDevice(), &mTextureManager);
 	/*ランダムエンジンの初期化*/
-	mRandomEngine = new RandomEngine();
+
+	mRandomEngine = std::make_unique<RandomEngine>();
 
 	/*テクスチャのRTVの作成*/
 	mRenderTexture.CreateSceneRtv(
@@ -78,7 +79,7 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 	);
 #endif // USE_IMGUI
 
-	mSound = new Sound;
+	mSound = std::make_unique<Sound>();
 
 #ifdef _DEBUG
 	mDebugLayer.SetupInfoQueue(mDX12Context.GetDevice());
@@ -106,9 +107,9 @@ SoundData ShizukuEngine::LoadSound(const char* filePath) {
 	return mSound->SoundLoad(filePath);
 }
 
-void ShizukuEngine::SoundPlay(SoundData soundData) {
+void ShizukuEngine::SoundPlay(const SoundData& soundData, bool loop) {
 	/*音楽再生*/
-	mSound->SoundPlayer(soundData);
+	mSound->SoundPlayer(soundData, loop);
 }
 
 void ShizukuEngine::OnFileDropped(const std::wstring& path) {
@@ -190,13 +191,14 @@ int ShizukuEngine::CreateAnimator(int animation) {
 		mFreeAnimatorSlots.pop_back();
 		/*該当のスロットにアニメーターを格納*/
 		mAnimators[freeSlot] = std::move(animator);
+		return freeSlot;
 	}
 	else {
 		/*空きがない場合は後ろに追加していく*/
 		mAnimators.push_back(std::move(animator));
+		mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
+		return static_cast<int>(mAnimators.size()) - 1;
 	}
-	mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
-	return static_cast<int>(mAnimators.size()) - 1;
 }
 
 void ShizukuEngine::ChangeAnimation(int animators, int animation, bool isRoped) {
@@ -691,7 +693,7 @@ std::vector<OBB> ShizukuEngine::CreateAnimationModelOBBsCollision(
 
 	if (!model) { std::vector<OBB>; }
 	if (boneSlot < 0) { std::vector<OBB>; }
-	if(mAnimators[boneSlot]==nullptr) { std::vector<OBB>; }
+	if (mAnimators[boneSlot] == nullptr) { std::vector<OBB>; }
 
 	/*ワールドマトリックスの作成*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);

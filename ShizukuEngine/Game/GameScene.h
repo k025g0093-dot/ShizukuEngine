@@ -1,4 +1,6 @@
 #pragma once
+#include <memory>
+#include <list>
 #include "IScene.h"
 #include "../ShizukuEngine/ShizukuEngine.h"
 #include "Fade.h"
@@ -29,7 +31,7 @@ public:
 
 private:
 
-	void AddAllyBullet(PlayerBullet* bullet);
+	void AddAllyBullet(std::unique_ptr<PlayerBullet> bullet);
 	void Run(float dt);
 	void SpwanEnemy();
 	void SpwanMiniBoss();
@@ -42,17 +44,17 @@ private:
 	
 	Phese mPhese = Phese::kFadeIn;
 
-	Fade* mFade = nullptr;
+	std::unique_ptr<Fade> mFade;
 
 	Player mPlayer;
-	std::list<PlayerBullet*>allyBullets;
+	std::list<std::unique_ptr<PlayerBullet>> allyBullets;
 	PlayerInputMapper mInputMapper;
 
 	Enemy mEnemy;
-	std::list<Enemy*>allyEnemys;
+	std::list<std::unique_ptr<Enemy>> allyEnemys;
 
 	MiniBoss mMiniBoss;
-	std::list<MiniBoss*>allyMiniBoss;
+	std::list<std::unique_ptr<MiniBoss>> allyMiniBoss;
 
 
 	FollowCamera mFollowCamera;
