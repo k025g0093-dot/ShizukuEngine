@@ -11,6 +11,8 @@ void ShizukuEngine::Initialize(int width, int Height, wstring WinName) {
 	InitializeSystems(width, Height);
 }
 
+#pragma region エンジンの基本システムの初期化
+
 void ShizukuEngine::InitializeSystems(int width, int Height) {
 
 	// COM は Windows 機能を使うために先に初期化しておく
@@ -86,6 +88,7 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 #endif
 }
 
+#pragma endregion
 
 int ShizukuEngine::LoadTexture(const std::string& filePath) {
 	//画像ファイルの読み込む
@@ -340,7 +343,7 @@ void ShizukuEngine::PostDraw()
 	DrawEmitter();
 #ifdef USE_IMGUI
 
-	//各GUIwindowの更新
+	//各GUI windowの更新
 	mLightWindow.update(&mLightManager);
 	mCameraWindow.update(&mCamera);
 	mModelWindow.update(&mModelManager);
@@ -495,7 +498,7 @@ void ShizukuEngine::DrawSprite
 }
 #pragma endregion
 
-#pragma region 画像描画関数
+#pragma region 選択範囲描画関数
 
 void ShizukuEngine::DrawSpriteRect
 (
@@ -651,6 +654,265 @@ void ShizukuEngine::DrawSkinnedModel
 	req.scale = scale;//スケールを渡す
 	req.color = color;//色を渡す
 	req.isSkinnedModel = true;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+
+
+#pragma region ワイヤーフレーム三角形描画関数
+
+void ShizukuEngine::DrawWireframeTriangle
+(
+	const Vector3& pos,
+	const Vector3& rot,
+	const Vector3& scale,
+	const Vector4 color,
+	int textureInd
+) {
+	if (!mTriangleModel) {
+		mTriangleModel = std::make_unique<TriangleModel>();
+		mTriangleModel->Initialization(mDX12Context.GetDevice());
+	}
+	DrawRequest req;
+	req.model = mTriangleModel.get();
+	req.pos = pos;//位置を渡す
+	req.rot = rot;//回転度を渡す
+	req.scale = scale;//スケールを渡す
+	req.color = color;//色を渡す
+	req.textureIndex = textureInd;//テクスチャのインデックスを渡す
+	req.isMesh = false;//メッシュかの確認
+	req.solidMode = false;
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region ワイヤーフレーム球体描画関数
+
+void ShizukuEngine::DrawWireframeSphere
+(
+	const Vector3& pos,
+	const Vector3& rot,
+	const Vector3& scale,
+	const Vector4 color,
+	int textureInd
+) {
+	if (!mSphereModel) {
+		mSphereModel = std::make_unique<Sphere>();
+		mSphereModel->Initialization(mDX12Context.GetDevice());
+	}
+	DrawRequest req;
+	req.model = mSphereModel.get();
+	req.pos = pos;//位置を渡す
+	req.rot = rot;//回転度を渡す
+	req.scale = scale;//スケールを渡す
+	req.color = color;//色を渡す
+	req.textureIndex = textureInd;//テクスチャのインデックスを渡す
+	req.lightId = 1;
+	req.isMesh = false;//メッシュかの確認
+	req.solidMode = false;
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region ワイヤーフレーム画像描画関数
+
+void ShizukuEngine::DrawWireframeSprite
+(
+	const Vector2& pos,
+	const float& rot,
+	const float& width,
+	const float& height,
+	const Vector4 color,
+	int textureInd
+) {
+	if (!mSprite) {
+		mSprite = std::make_unique<Sprite>();
+		mSprite->Initialization(mDX12Context.GetDevice());
+	}
+
+	DrawRequest req;
+	req.model = mSprite.get();
+	req.pos = { pos.x,pos.y,0 };
+	req.rot = { 0,0,rot };
+	req.scale = { width,height,0 };
+	req.color = color;
+	req.textureIndex = textureInd;
+	req.lightId = 1;
+	req.isSprit = true;
+	req.solidMode = false;
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region ワイヤーフレーム選択範囲描画関数
+
+void ShizukuEngine::DrawWireframeSpriteRect
+(
+	const Vector2& pos,
+	const Vector2 srcPos,
+	const Vector2 srcSize,
+	const float rot,
+	const Vector2 size,
+	const Vector4 color,
+	int textureIndex
+) {
+	if (!mSprite) {
+		mSprite = std::make_unique<Sprite>();
+		mSprite->Initialization(mDX12Context.GetDevice());
+	}
+
+
+
+	DrawRequest req;
+	req.model = mSprite.get();
+	req.pos = { pos.x,pos.y,0 };
+
+	req.uvOffset.x = srcPos.x / mTextureManager.GetTextureSize(textureIndex).x;
+	req.uvOffset.y = srcPos.y / mTextureManager.GetTextureSize(textureIndex).y;
+	req.uvSize.x = srcSize.x / mTextureManager.GetTextureSize(textureIndex).x;
+	req.uvSize.y = srcSize.y / mTextureManager.GetTextureSize(textureIndex).y;
+
+	req.scale = { size.x,size.y,0 };
+	req.rot = { 0,0,rot };
+	req.color = color;
+	req.textureIndex = textureIndex;
+	req.lightId = 1;
+	req.isSprit = true;
+	req.solidMode = false;
+
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region ワイヤーフレーム3Dモデル描画関数
+
+void ShizukuEngine::DrawWireframeModel
+(
+	int modelIndex,
+	const Vector3& pos,
+	const Vector3& rot,
+	const Vector3& scale,
+	const Vector4 color,
+	bool LightUse,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	MeshModel* model = mModelManager.Get(modelIndex);
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.pos = pos;//位置を渡す
+	req.rot = rot;//回転度を渡す
+	req.scale = scale;//スケールを渡す
+	req.color = color;//色を渡す
+	req.solidMode = false;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	model->SetEnableLighting(LightUse);
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region ソケットで使うモデルのワイヤーフレーム描画関数
+
+void ShizukuEngine::DrawWireframeSocketModel
+(
+	int modelIndex,
+	const Matrix4x4& worldMatrix,
+	const Vector4 color,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	MeshModel* model = mModelManager.Get(modelIndex);
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.color = color;//色を渡す
+	req.useWorldMatrix = true;
+	req.worldMatrix = worldMatrix;
+	req.solidMode = false;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region パーティクル用モデルのワイヤーフレーム描画関数
+
+void ShizukuEngine::DrawWireframeModelParticle
+(
+	int modelIndex,
+	const Vector3& pos,
+	const Vector3& rot,
+	const Vector3& scale,
+	const Vector4 color,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	MeshModel* model = mModelManager.Get(modelIndex);
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.pos = pos;//位置を渡す
+	req.rot = rot;//回転度を渡す
+	req.scale = scale;//スケールを渡す
+	req.color = color;//色を渡す
+	req.isParticle = true;
+	req.solidMode = false;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+#pragma region スキンモデルのワイヤーフレーム用描画関数
+
+void ShizukuEngine::DrawWireframeSkinnedModel
+(
+	int modelIndex,
+	int boneSlot,
+	const Vector3& pos,
+	const Vector3& rot,
+	const Vector3& scale,
+	const Vector4 color,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	SkinnedModel* model = mModelManager.GetSkinned(modelIndex);
+
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.boneSlot = boneSlot;
+	req.pos = pos;//位置を渡す
+	req.rot = rot;//回転度を渡す
+	req.scale = scale;//スケールを渡す
+	req.color = color;//色を渡す
+	req.isSkinnedModel = true;
+	req.solidMode = false;
 	if (textureIndex == -1) {
 		req.textureIndex = model->GetTextureIndex();
 	}

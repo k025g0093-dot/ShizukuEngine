@@ -3,7 +3,8 @@
 bool ShadowPass::Initialize(
 	ID3D12Device* device,
 	TextureManager* textureManager,
-	ComPtr<ID3D12RootSignature>& rootSig)
+	ComPtr<ID3D12RootSignature>& rootSig,
+	bool solidMode)
 {
 	//newを行う
 
@@ -11,11 +12,11 @@ bool ShadowPass::Initialize(
 	//初期化をして
 	mShadowMapBuffer->Initialize(device, textureManager);
 	mShadowPipelineState=
-		CreateShadowPipelineState(device, rootSig, mHr,PipelineType::k3D);
+		CreateShadowPipelineState(device, rootSig, mHr,PipelineType::k3D,solidMode);
 
 	mSkinnedShadowPipelineState=
-		CreateShadowPipelineState(device, rootSig, mHr, PipelineType::kSkinned3D);
-
+		CreateShadowPipelineState(device, rootSig, mHr, PipelineType::kSkinned3D,solidMode);
+	
 
 	mPLightVPResource = CreateBufferResource(device, Align256(sizeof(Matrix4x4)));
 	mPLightVPResource->Map(0, nullptr, reinterpret_cast<void**>(&mMappedLightVP));

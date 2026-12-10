@@ -40,7 +40,8 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
     ComPtr<ID3D12RootSignature>& rootSignature,
     HRESULT& hr,
     PipelineType type,
-    BlendMode blendMode
+    BlendMode blendMode,
+    bool solidMode
 );
 
 //ルートシグネチャの作成関数
@@ -57,7 +58,8 @@ ComPtr<ID3D12RootSignature> CreateRootSignature(
 ComPtr<ID3D12PipelineState> CreateShadowPipelineState(
     ID3D12Device* device,
     ComPtr<ID3D12RootSignature>& rootSignature,
-    HRESULT& hr, PipelineType type
+    HRESULT& hr, PipelineType type,
+    bool solidMode
 );
 
 ComPtr<ID3D12RootSignature> CreateLineRootSignature(
@@ -72,5 +74,5 @@ ComPtr<ID3D12PipelineState> CreateLinePipelineState(
 );
 
 D3D12_BLEND_DESC CreateBlendState(BlendMode blendMode);
-D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type);
+D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type,bool solidMode);
 D3D12_DEPTH_STENCIL_DESC CreateDepthStencilState(PipelineType type);

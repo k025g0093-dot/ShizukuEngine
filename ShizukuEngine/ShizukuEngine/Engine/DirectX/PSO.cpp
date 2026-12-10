@@ -288,12 +288,12 @@ D3D12_BLEND_DESC CreateBlendState(BlendMode blendMode) {
 
 // ラスタライザステートの生成
 // 3Dは裏面を描画しない、2Dは裏返しても消えないようにカリングなし
-D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type) {
+D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type, bool solidMode) {
 	D3D12_RASTERIZER_DESC rasterizerDesc{};
 	rasterizerDesc.CullMode =
 		(type == PipelineType::k2D || type== PipelineType::kParticle) ? D3D12_CULL_MODE_NONE : D3D12_CULL_MODE_BACK;
 	rasterizerDesc.FrontCounterClockwise = FALSE;
-	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID; // ポリゴンを塗りつぶして描画
+	rasterizerDesc.FillMode = (solidMode)?D3D12_FILL_MODE_SOLID:D3D12_FILL_MODE_WIREFRAME; // ポリゴンを塗りつぶして描画
 	return rasterizerDesc;
 }
 
@@ -327,7 +327,9 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
 	ComPtr<ID3D12RootSignature>& rootSignature,
 	HRESULT& hr,
 	PipelineType type,
-	BlendMode blendMode)
+	BlendMode blendMode,
+	bool solidMode
+)
 {
 	// DXCコンパイラの初期化
 	IDxcUtils* dxcUtils = nullptr;
@@ -397,7 +399,7 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
 	D3D12_INPUT_LAYOUT_DESC inputLayout = 
 		(type == PipelineType::kSkinned3D) ? CreateSkinnedLayout() : CreateLayout();
 	D3D12_BLEND_DESC blendDesc = CreateBlendState(blendMode);
-	D3D12_RASTERIZER_DESC rasterizerDesc = CreateRasterizerState(type);
+	D3D12_RASTERIZER_DESC rasterizerDesc = CreateRasterizerState(type,solidMode);
 	D3D12_DEPTH_STENCIL_DESC depthStencilDesc = CreateDepthStencilState(type);
 
 	// PSOの設定をまとめる
@@ -454,7 +456,8 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
 ComPtr<ID3D12PipelineState> CreateShadowPipelineState(
 	ID3D12Device* device,
 	ComPtr<ID3D12RootSignature>& rootSignature,
-	HRESULT& hr, PipelineType type
+	HRESULT& hr, PipelineType type,
+	bool solidMode
 ) {
 	// DXCコンパイラの初期化
 	IDxcUtils* dxcUtils = nullptr;
@@ -490,7 +493,7 @@ ComPtr<ID3D12PipelineState> CreateShadowPipelineState(
 		(type == PipelineType::kSkinned3D) ? CreateSkinnedLayout() : CreateLayout();
 
 	D3D12_BLEND_DESC blendDesc = CreateBlendState(kBlendModeNone);
-	D3D12_RASTERIZER_DESC rasterizerDesc = CreateRasterizerState(PipelineType::k3D);
+	D3D12_RASTERIZER_DESC rasterizerDesc = CreateRasterizerState(PipelineType::k3D,solidMode);
 
 	D3D12_DEPTH_STENCIL_DESC depthStencilDesc{};
 	depthStencilDesc.DepthEnable = TRUE;
