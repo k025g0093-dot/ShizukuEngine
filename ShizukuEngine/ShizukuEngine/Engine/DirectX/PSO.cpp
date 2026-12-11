@@ -290,8 +290,28 @@ D3D12_BLEND_DESC CreateBlendState(BlendMode blendMode) {
 // 3Dは裏面を描画しない、2Dは裏返しても消えないようにカリングなし
 D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type, bool solidMode) {
 	D3D12_RASTERIZER_DESC rasterizerDesc{};
-	rasterizerDesc.CullMode =
-		(type == PipelineType::k2D || type== PipelineType::kParticle) ? D3D12_CULL_MODE_NONE : D3D12_CULL_MODE_BACK;
+
+	switch (type)
+	{
+
+	case PipelineType::k2D:
+		rasterizerDesc.CullMode = D3D12_CULL_MODE_NONE;
+		break;
+	case PipelineType::kParticle:
+		rasterizerDesc.CullMode = D3D12_CULL_MODE_BACK;
+		break;
+	case PipelineType::kOutlone3D:
+		rasterizerDesc.CullMode = D3D12_CULL_MODE_FRONT;
+		break;
+	case PipelineType::kOutlineSkinned3D:
+		rasterizerDesc.CullMode = D3D12_CULL_MODE_FRONT;
+		break;
+	case PipelineType::kOutlineParticle:
+		rasterizerDesc.CullMode = D3D12_CULL_MODE_FRONT;
+		break;
+	default:
+		break;
+	}
 	rasterizerDesc.FrontCounterClockwise = FALSE;
 	rasterizerDesc.FillMode = (solidMode)?D3D12_FILL_MODE_SOLID:D3D12_FILL_MODE_WIREFRAME; // ポリゴンを塗りつぶして描画
 	return rasterizerDesc;
@@ -309,6 +329,14 @@ D3D12_DEPTH_STENCIL_DESC CreateDepthStencilState(PipelineType type) {
 		//基本的には同じだが細かい内容が違う
 		depthStencilDesc.DepthEnable = true;
 		depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+		depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+	}
+	else if (type == PipelineType::kOutlone3D||
+		type==PipelineType::kOutlineSkinned3D||
+		type== PipelineType::kOutlineParticle) {
+		
+		depthStencilDesc.DepthEnable = true;
+		depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
 		depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
 	}
 	else {
@@ -533,6 +561,105 @@ ComPtr<ID3D12PipelineState> CreateShadowPipelineState(
 
 	return graphicsPipelineState;
 }
+
+#pragma endregion
+
+#pragma region	アウトライン用のPSOの設定
+
+
+//アウトライン用のパイプラインステート作成関数
+ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
+	ID3D12Device* device,
+	ComPtr<ID3D12RootSignature>& rootSignature,
+	HRESULT& hr, PipelineType type
+){
+	// DXCコンパイラの初期化
+	IDxcUtils* dxcUtils = nullptr;
+	IDxcCompiler3* dxcCompiler = nullptr;
+	IDxcIncludeHandler* includeHandler = nullptr;
+	IDxcBlob* vertexShaderBlob = nullptr;
+	DxcCompilerInclude(hr, dxcUtils, dxcCompiler, includeHandler);
+
+	// シェーダーのコンパイル
+
+	switch (type)
+	{
+	case PipelineType::k3D://通常の3Dオブジェクト
+
+		vertexShaderBlob = CompileShader(
+			L"shaders/Object3d.VS.hlsl", L"vs_6_0",
+			dxcUtils, dxcCompiler, includeHandler);
+
+		break;
+	case PipelineType::kSkinned3D://ボーンのあるオブジェクト
+
+		vertexShaderBlob = CompileShader(
+			L"shaders/SkinnedObject3d.VS.hlsl", L"vs_6_0",
+			dxcUtils, dxcCompiler, includeHandler);
+
+		break;
+	case PipelineType::kParticle://パーティクル用
+
+		vertexShaderBlob = CompileShader(
+			L"shaders/Particle.VS.hlsl", L"vs_6_0",
+			dxcUtils, dxcCompiler, includeHandler);
+		break;
+	default:
+
+		assert(vertexShaderBlob);
+
+		break;
+	}
+
+	// 各設定の生成（入力レイアウトは3D・2D共通、残り3つは種類で切り替え）
+	D3D12_INPUT_LAYOUT_DESC inputLayout =
+		(type == PipelineType::kSkinned3D) ? CreateSkinnedLayout() : CreateLayout();
+	D3D12_RASTERIZER_DESC rasterizerDesc = CreateRasterizerState(type, true);
+	D3D12_DEPTH_STENCIL_DESC depthStencilDesc = CreateDepthStencilState(type);
+
+	// PSOの設定をまとめる
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicsPipelineStateDesc{};
+
+	// ルートシグネチャの設定（作成済みのものを使う）
+	graphicsPipelineStateDesc.pRootSignature = rootSignature.Get();
+
+	// インプットレイアウトの設定
+	graphicsPipelineStateDesc.InputLayout = inputLayout;
+
+	// シェーダーの設定
+	graphicsPipelineStateDesc.VS = {
+		vertexShaderBlob->GetBufferPointer(),
+		vertexShaderBlob->GetBufferSize()
+	};
+
+	// ブレンド・ラスタライザ・深度の設定
+	graphicsPipelineStateDesc.RasterizerState = rasterizerDesc;
+	graphicsPipelineStateDesc.DepthStencilState = depthStencilDesc;
+	graphicsPipelineStateDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+
+	// レンダーターゲットの設定
+	graphicsPipelineStateDesc.NumRenderTargets = 1;
+	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+
+	// プリミティブトポロジーの設定（STRIPも三角形の仲間なのでTRIANGLEのまま）
+	graphicsPipelineStateDesc.PrimitiveTopologyType =
+		D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+
+	// サンプリングの設定
+	graphicsPipelineStateDesc.SampleDesc.Count = 1;
+	graphicsPipelineStateDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
+
+	// PSOの生成
+	ComPtr<ID3D12PipelineState> graphicsPipelineState;
+	hr = device->CreateGraphicsPipelineState(
+		&graphicsPipelineStateDesc,
+		IID_PPV_ARGS(graphicsPipelineState.GetAddressOf()));
+	assert(SUCCEEDED(hr));
+
+	return graphicsPipelineState;
+
+}
+
 
 #pragma endregion
 

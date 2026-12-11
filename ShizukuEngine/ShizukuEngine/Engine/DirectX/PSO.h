@@ -10,6 +10,9 @@ enum class PipelineType {
     k2D,
     kSkinned3D,
     kParticle,
+    kOutlone3D,
+    kOutlineSkinned3D,
+    kOutlineParticle,
 };
 
 enum BlendMode {
@@ -60,6 +63,13 @@ ComPtr<ID3D12PipelineState> CreateShadowPipelineState(
     ComPtr<ID3D12RootSignature>& rootSignature,
     HRESULT& hr, PipelineType type,
     bool solidMode
+);
+
+//アウトライン用のパイプラインステート作成関数
+ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
+    ID3D12Device* device,
+    ComPtr<ID3D12RootSignature>& rootSignature,
+    HRESULT& hr, PipelineType type
 );
 
 ComPtr<ID3D12RootSignature> CreateLineRootSignature(
