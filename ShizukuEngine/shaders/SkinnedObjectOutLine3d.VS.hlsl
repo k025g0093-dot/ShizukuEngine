@@ -56,7 +56,7 @@ VertexShaderOutput main(SkinnedVertexShaderInput input, uint instanceId : SV_Ins
         totalNormal += localNormal * input.weights[i];
     }
       
-    outLinePos.xyz = (totalPosition.xyz + (normalize(totalNormal.xyz) * 0.05f));
+    outLinePos.xyz = (totalPosition.xyz + (normalize(totalNormal.xyz) * 0.005f));
     
     output.position = mul(outLinePos, instance.WVP);
     

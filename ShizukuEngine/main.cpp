@@ -43,6 +43,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	bool isModelWireframe = true;//確認用のモデル
 	bool isTerrainWireframe = false;//地面
 
+	//---------- アウトライン付きで描くかどうか（ワイヤーフレームのときはワイヤーフレームを優先） ----------
+	bool isModelOutline = true;//確認用のモデル
+	bool isWalkOutline = true;//歩くモデル
+
 	MSG msg{};
 	while (msg.message != WM_QUIT) {
 		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
@@ -73,6 +77,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (isModelWireframe) {
 				engine->DrawWireframeModel(gravestone, modelPos, modelRot, modelScale);
 			}
+			else if (isModelOutline) {
+				engine->DrawOutlineModel(gravestone, modelPos, modelRot, modelScale);
+			}
 			else {
 				engine->DrawModel(gravestone, modelPos, modelRot, modelScale);
 			}
@@ -81,6 +88,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (isWalkReady) {
 				if (isWalkWireframe) {
 					engine->DrawWireframeSkinnedModel(walkModel, walkAnimator, walkPos, walkRot, walkScale);
+				}
+				else if (isWalkOutline) {
+					engine->DrawOutlineSkinnedModel(walkModel, walkAnimator, walkPos, walkRot, walkScale);
 				}
 				else {
 					engine->DrawSkinnedModel(walkModel, walkAnimator, walkPos, walkRot, walkScale);
@@ -94,6 +104,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				ImGui::Text("読み込みに失敗したので描いていない");
 			}
 			ImGui::Checkbox("ワイヤーフレームで描く", &isWalkWireframe);
+			ImGui::Checkbox("アウトライン付きで描く", &isWalkOutline);
 			ImGui::DragFloat3("位置", &walkPos.x, 0.05f);
 			ImGui::SliderAngle("回転 Y", &walkRot.y, -180.0f, 180.0f);
 			ImGui::DragFloat3("大きさ", &walkScale.x, 0.001f, 0.001f, 100.0f, "%.3f");
@@ -102,6 +113,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			ImGui::Begin("ワイヤーフレームの確認");
 			ImGui::Checkbox("モデルをワイヤーフレームで描く", &isModelWireframe);
 			ImGui::Checkbox("地面をワイヤーフレームで描く", &isTerrainWireframe);
+			ImGui::Checkbox("モデルをアウトライン付きで描く", &isModelOutline);
 			ImGui::Separator();
 			ImGui::Text("モデル番号: 地面 %d / モデル %d", terrain, gravestone);
 			ImGui::DragFloat3("モデルの位置", &modelPos.x, 0.05f);

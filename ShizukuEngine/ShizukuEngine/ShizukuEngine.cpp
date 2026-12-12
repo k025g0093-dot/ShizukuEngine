@@ -664,7 +664,7 @@ void ShizukuEngine::DrawSkinnedModel
 }
 #pragma endregion
 
-
+/*ワイヤーフレーム描画関数ここから*/
 
 #pragma region ワイヤーフレーム三角形描画関数
 
@@ -825,6 +825,42 @@ void ShizukuEngine::DrawWireframeModel
 }
 #pragma endregion
 
+#pragma region スキンモデルのワイヤーフレーム用描画関数
+
+void ShizukuEngine::DrawWireframeSkinnedModel
+(
+	int modelIndex,
+	int boneSlot,
+	const Vector3& pos,
+	const Vector3& rot,
+	const Vector3& scale,
+	const Vector4 color,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	SkinnedModel* model = mModelManager.GetSkinned(modelIndex);
+
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.boneSlot = boneSlot;
+	req.pos = pos;//位置を渡す
+	req.rot = rot;//回転度を渡す
+	req.scale = scale;//スケールを渡す
+	req.color = color;//色を渡す
+	req.isSkinnedModel = true;
+	req.solidMode = false;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
 #pragma region ソケットで使うモデルのワイヤーフレーム描画関数
 
 void ShizukuEngine::DrawWireframeSocketModel
@@ -887,9 +923,47 @@ void ShizukuEngine::DrawWireframeModelParticle
 }
 #pragma endregion
 
+
+/*ワイヤーフレーム描画関数ここまで*/
+
+
+/*アウトライン描画関数ここから*/
+
+#pragma region アウトライン3Dモデル描画関数
+
+void ShizukuEngine::DrawOutlineModel
+(
+	int modelIndex,
+	const Vector3& pos,
+	const Vector3& rot,
+	const Vector3& scale,
+	const Vector4 color,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	MeshModel* model = mModelManager.Get(modelIndex);
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.pos = pos;//位置を渡す
+	req.rot = rot;//回転度を渡す
+	req.scale = scale;//スケールを渡す
+	req.color = color;//色を渡す
+	req.outline = true;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
 #pragma region スキンモデルのワイヤーフレーム用描画関数
 
-void ShizukuEngine::DrawWireframeSkinnedModel
+void ShizukuEngine::DrawOutlineSkinnedModel
 (
 	int modelIndex,
 	int boneSlot,
@@ -912,7 +986,7 @@ void ShizukuEngine::DrawWireframeSkinnedModel
 	req.scale = scale;//スケールを渡す
 	req.color = color;//色を渡す
 	req.isSkinnedModel = true;
-	req.solidMode = false;
+	req.outline = true;
 	if (textureIndex == -1) {
 		req.textureIndex = model->GetTextureIndex();
 	}
@@ -922,6 +996,38 @@ void ShizukuEngine::DrawWireframeSkinnedModel
 	mRenderRequests.DrawRequestsSubmission(req);
 }
 #pragma endregion
+
+#pragma region ソケットで使うモデルのワイヤーフレーム描画関数
+
+void ShizukuEngine::DrawOutlineSocketModel
+(
+	int modelIndex,
+	const Matrix4x4& worldMatrix,
+	const Vector4 color,
+	int textureIndex
+) {
+	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
+	MeshModel* model = mModelManager.Get(modelIndex);
+	if (!model) { return; }
+
+	DrawRequest req;
+	req.model = model;
+	req.color = color;//色を渡す
+	req.useWorldMatrix = true;
+	req.worldMatrix = worldMatrix;
+	req.outline = true;
+	if (textureIndex == -1) {
+		req.textureIndex = model->GetTextureIndex();
+	}
+	else {
+		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
+	}
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
+/*アウトライン描画関数ここまで*/
+
 
 #pragma region パーティクル用モデル描画関数
 

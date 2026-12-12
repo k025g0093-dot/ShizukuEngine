@@ -7,7 +7,9 @@ struct OutLinePixelShader
 
 OutLinePixelShader main(VertexShaderOutput input)
 {
-    OutLinePixelShader output;
-    output.color = input.color;
-    return output.color;
+    
+    OutLinePixelShader outline;
+    outline.color =float4 (1.0f, 1.0f, 1.0f, 1.0f);
+    return outline;
+
 }

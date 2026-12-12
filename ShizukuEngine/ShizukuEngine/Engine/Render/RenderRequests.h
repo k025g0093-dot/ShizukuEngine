@@ -26,6 +26,7 @@ struct DrawRequest {
 	bool isParticle = false;//パーティクルかどうかの確認
 	bool isSkinnedModel = false;//3D
 	bool solidMode = true;//ワイヤーフレームかそうでないかの設定
+	bool outline = false;
 	int lightId = -1;//ライトを付与する際のID
 	int renderOrder = 1;//レンダーのオーダー
 	int boneSlot = 0;
@@ -121,9 +122,9 @@ private://メンバ変数
 	std::array<ComPtr<ID3D12PipelineState>, kCountOfBlendMode> solidPipelineState2D;//2D用
 	
 	//アウトライン描画用のPSO作成（添字にBlendModeを使う）
-	std::array<ComPtr<ID3D12PipelineState>, kCountOfBlendMode> outLinePipelineState3D;//3D用
-	std::array<ComPtr<ID3D12PipelineState>, kCountOfBlendMode> outLinePipelineStateSkinned3D;//アニメーションモデル用
-	std::array<ComPtr<ID3D12PipelineState>, kCountOfBlendMode> outLinePipelineStateParticle3D;//パーティクル用
+	ComPtr < ID3D12PipelineState> outLinePipelineState3D;//3D用
+	ComPtr < ID3D12PipelineState> outLinePipelineStateSkinned3D;//アニメーションモデル用
+	ComPtr < ID3D12PipelineState> outLinePipelineStateParticle3D;//パーティクル用
 	
 	ComPtr<ID3D12PipelineState> mLinePipelineState;//線用のPSO
 

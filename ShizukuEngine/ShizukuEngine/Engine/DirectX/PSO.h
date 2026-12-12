@@ -10,7 +10,7 @@ enum class PipelineType {
     k2D,
     kSkinned3D,
     kParticle,
-    kOutlone3D,
+    kOutline3D,
     kOutlineSkinned3D,
     kOutlineParticle,
 };

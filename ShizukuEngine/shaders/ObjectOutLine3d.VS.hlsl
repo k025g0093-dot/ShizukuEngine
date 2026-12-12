@@ -28,7 +28,7 @@ VertexShaderOutput main(VertexShaderInput input, uint instanceId : SV_InstanceID
       
     float3 normal = normalize(input.normal);
     float4 outlinePos = float4(0.0f, 0.0f, 0.0f, 1.0f);
-    outlinePos.xyz = input.position.xyz + (normal.xyz + 0.10f);
+    outlinePos.xyz = input.position.xyz + (normal.xyz * 0.05f);
     
     output.position = mul(outlinePos, instance.WVP);
     output.normal = normalize(mul(input.normal, (float3x3) instance.World));

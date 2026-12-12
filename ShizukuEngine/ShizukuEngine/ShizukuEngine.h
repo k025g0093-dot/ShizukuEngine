@@ -275,10 +275,49 @@ public:
 		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
 		int textureIndex = -1);
 
+	//-----------------------------------アウトライン描画関数-----------------------------------//
+
+	//--------------------------------------------------------------
+	//アウトライン付きモデルの描画関数（引数は、モデル番号、位置、回転、スケール、色、ライト、テクスチャです）テクスチャ、色は宣言をしなくても平気です
+	//通常の描画の後に、法線方向に押し出した殻をアウトライン用のPSOでもう一度描きます
+	//--------------------------------------------------------------
+	void DrawOutlineModel(
+		int modelIndex, 
+		const Vector3& pos,
+		const Vector3& rot,
+		const Vector3& scale,
+		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
+		int textureIndex = -1);
+
+	//--------------------------------------------------------------
+	//アウトライン付きソケット式モデルの描画関数（引数は、モデル番号、ワールド行列、色、テクスチャです）
+	//通常の描画の後に、法線方向に押し出した殻をアウトライン用のPSOでもう一度描きます
+	//--------------------------------------------------------------
+	void DrawOutlineSocketModel(
+		int modelIndex,
+		const Matrix4x4& worldMatrix,
+		const Vector4 color,
+		int textureIndx
+	);
+
+	//--------------------------------------------------------------
+	//アウトライン付きスキンモデルの描画関数（引数は、モデル番号、アニメーション値、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
+	//通常の描画の後に、アニメーション後の法線方向に押し出した殻をアウトライン用のPSOでもう一度描きます
+	//--------------------------------------------------------------
+	void DrawOutlineSkinnedModel(
+		int modelIndex, int boneSlot,
+		const Vector3& pos, const Vector3& rot, const Vector3& scale,
+		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
+		int textureIndex = -1);
+
 	//--------------------------------------------------------------
 	//モデルパーティクルのワイヤーフレーム描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャは宣言をしなくても平気です
 	//--------------------------------------------------------------
-	void DrawWireframeModelParticle(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+	void DrawWireframeModelParticle(
+		int modelIndex, const Vector3& pos, 
+		const Vector3& rot, const Vector3& scale, 
+		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
+		int textureIndex = -1);
 
 
 

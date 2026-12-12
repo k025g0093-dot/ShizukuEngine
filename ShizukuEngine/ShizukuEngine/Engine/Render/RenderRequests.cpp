@@ -37,13 +37,14 @@ void RenderRequests::InitRender(
 		solidPipelineStateSkinned3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kSkinned3D, blendMode, false);
 		solidPipelineStateParticle3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kParticle, blendMode, false);
 		solidPipelineState2D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k2D, blendMode, false);
-
-		/*アウトライン描画用PSO作成*/
-		outLinePipelineState3D[blendMode] = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::k3D);
-		outLinePipelineStateSkinned3D[blendMode] = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kSkinned3D);
-		outLinePipelineStateParticle3D[blendMode] = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kParticle);
-
 	}
+
+
+	/*アウトライン描画用PSO作成*/
+	outLinePipelineState3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::k3D);
+	outLinePipelineStateSkinned3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kSkinned3D);
+	outLinePipelineStateParticle3D = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kParticle);
+
 	mShadowPass.Initialize(device.Get(), mTextureManager, rootSignature,true);
 
 	mSkinnedInstanceBuffer = CreateBufferResource(mDevice, sizeof(Matrix4x4) * kMaxBones * mMaxDrawCount);
@@ -363,10 +364,39 @@ void RenderRequests::Render3DTarget(
 				startIndex
 			);
 		}
+		
+		/*アウトライン用の描画設定*/
+		if (head.outline) {
+
+			{
+
+				if (head.isSkinnedModel) {
+					pipelineState = outLinePipelineStateSkinned3D.Get();
+				}
+				else if (head.isParticle) {
+					pipelineState = outLinePipelineStateParticle3D.Get();
+				}
+				else {
+					pipelineState = outLinePipelineState3D.Get();
+				}
+
+				if (pipelineState != currentPipelineState) {
+					commandList->SetPipelineState(pipelineState);
+					currentPipelineState = pipelineState;
+				}
+				//スタートのインデックスにインスタンス「スタート」のインデックスを渡す
+				UINT startIndex = (UINT)(start);
+				head.model->Draw(
+					commandList.Get(),
+					(UINT)(count),
+					startIndex
+				);
+
+			}
+		}
 
 		start += count;
 	}
-
 }
 
 #pragma endregion

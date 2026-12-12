@@ -293,22 +293,34 @@ D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type, bool solidMode) {
 
 	switch (type)
 	{
+	case PipelineType::k3D:
+		rasterizerDesc.CullMode = D3D12_CULL_MODE_BACK;
+		break;
+
+	case PipelineType::kSkinned3D:
+		rasterizerDesc.CullMode = D3D12_CULL_MODE_BACK;
+		break;
 
 	case PipelineType::k2D:
 		rasterizerDesc.CullMode = D3D12_CULL_MODE_NONE;
 		break;
+	
 	case PipelineType::kParticle:
 		rasterizerDesc.CullMode = D3D12_CULL_MODE_BACK;
 		break;
-	case PipelineType::kOutlone3D:
+	
+	case PipelineType::kOutline3D:
 		rasterizerDesc.CullMode = D3D12_CULL_MODE_FRONT;
 		break;
+	
 	case PipelineType::kOutlineSkinned3D:
 		rasterizerDesc.CullMode = D3D12_CULL_MODE_FRONT;
 		break;
+
 	case PipelineType::kOutlineParticle:
 		rasterizerDesc.CullMode = D3D12_CULL_MODE_FRONT;
 		break;
+
 	default:
 		break;
 	}
@@ -331,7 +343,7 @@ D3D12_DEPTH_STENCIL_DESC CreateDepthStencilState(PipelineType type) {
 		depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 		depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
 	}
-	else if (type == PipelineType::kOutlone3D||
+	else if (type == PipelineType::kOutline3D ||
 		type==PipelineType::kOutlineSkinned3D||
 		type== PipelineType::kOutlineParticle) {
 		
