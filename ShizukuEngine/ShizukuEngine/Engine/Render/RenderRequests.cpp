@@ -38,6 +38,11 @@ void RenderRequests::InitRender(
 		solidPipelineStateParticle3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kParticle, blendMode, false);
 		solidPipelineState2D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k2D, blendMode, false);
 
+		/*アウトライン描画用PSO作成*/
+		outLinePipelineState3D[blendMode] = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::k3D);
+		outLinePipelineStateSkinned3D[blendMode] = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kSkinned3D);
+		outLinePipelineStateParticle3D[blendMode] = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kParticle);
+
 	}
 	mShadowPass.Initialize(device.Get(), mTextureManager, rootSignature,true);
 
@@ -159,7 +164,8 @@ void RenderRequests::Render3DTarget(
 
 	std::sort(sortedRequests.begin(), sortedRequests.end(),
 		[](const DrawRequest& a, const DrawRequest& b) {
-			// renderOrdeを最優先で描画（小さいほうを優先して描画）
+			if (a.textureIndex != b.textureIndex)return a.textureIndex < b.textureIndex;
+			// renderOrdeを最優先で描画
 			if (a.renderOrder != b.renderOrder)return a.renderOrder < b.renderOrder;
 			//パーティクルごと
 			if (a.isParticle != b.isParticle)return a.isParticle < b.isParticle;
@@ -167,7 +173,6 @@ void RenderRequests::Render3DTarget(
 			if (a.blendMode != b.blendMode)return a.blendMode < b.blendMode;
 			//バッチ化処理
 			if (a.model != b.model)return a.model < b.model;
-			if (a.textureIndex != b.textureIndex)return a.textureIndex < b.textureIndex;
 
 
 			return false;
@@ -319,7 +324,8 @@ void RenderRequests::Render3DTarget(
 				next.renderOrder != head.renderOrder ||
 				next.blendMode != head.blendMode ||
 				next.isParticle != head.isParticle ||
-				next.isSkinnedModel != head.isSkinnedModel
+				next.isSkinnedModel != head.isSkinnedModel||
+				next.solidMode!=head.solidMode
 				) {
 				break;
 			}

@@ -578,6 +578,7 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 	IDxcCompiler3* dxcCompiler = nullptr;
 	IDxcIncludeHandler* includeHandler = nullptr;
 	IDxcBlob* vertexShaderBlob = nullptr;
+	IDxcBlob* pixelShaderBlob = nullptr;
 	DxcCompilerInclude(hr, dxcUtils, dxcCompiler, includeHandler);
 
 	// シェーダーのコンパイル
@@ -587,21 +588,21 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 	case PipelineType::k3D://通常の3Dオブジェクト
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/Object3d.VS.hlsl", L"vs_6_0",
+			L"shaders/ObjectOutLine3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		break;
 	case PipelineType::kSkinned3D://ボーンのあるオブジェクト
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/SkinnedObject3d.VS.hlsl", L"vs_6_0",
+			L"shaders/SkinnedObjectOutLine3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		break;
 	case PipelineType::kParticle://パーティクル用
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/Particle.VS.hlsl", L"vs_6_0",
+			L"shaders/ParticleOutLine.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		break;
 	default:
@@ -610,6 +611,13 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 
 		break;
 	}
+
+	pixelShaderBlob= CompileShader(
+		L"shaders/OutLine.PS.hlsl", L"ps_6_0",
+		dxcUtils, dxcCompiler, includeHandler);
+
+	assert(pixelShaderBlob);
+
 
 	// 各設定の生成（入力レイアウトは3D・2D共通、残り3つは種類で切り替え）
 	D3D12_INPUT_LAYOUT_DESC inputLayout =
@@ -630,6 +638,11 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 	graphicsPipelineStateDesc.VS = {
 		vertexShaderBlob->GetBufferPointer(),
 		vertexShaderBlob->GetBufferSize()
+	};
+
+	graphicsPipelineStateDesc.PS = {
+	pixelShaderBlob->GetBufferPointer(),
+	pixelShaderBlob->GetBufferSize()
 	};
 
 	// ブレンド・ラスタライザ・深度の設定

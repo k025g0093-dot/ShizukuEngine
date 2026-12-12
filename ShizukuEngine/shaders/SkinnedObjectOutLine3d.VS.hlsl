@@ -16,10 +16,12 @@ struct DrawInfo
 {
     uint baseInstance;
 };
+
 ConstantBuffer<DrawInfo> gDrawInfo : register(b1);
 
 static const int MAX_BONES = 300;
 static const int MAX_BONE_INFLUENCE = 4;
+
 
 struct BoneMatrices
 {
@@ -28,7 +30,6 @@ struct BoneMatrices
 
 ConstantBuffer<BoneMatrices> gBoneMatrices : register(b5);
 
-
 VertexShaderOutput main(SkinnedVertexShaderInput input, uint instanceId : SV_InstanceID)
 {
     VertexShaderOutput output;
@@ -36,6 +37,8 @@ VertexShaderOutput main(SkinnedVertexShaderInput input, uint instanceId : SV_Ins
       
     float3 totalNormal = float3(0.0f, 0.0f, 0.0f);
     float4 totalPosition = float4(0.0f, 0.0f, 0.0f, 0.0f);
+    float4 outLinePos = float4(0.0f, 0.0f, 0.0f, 1.0f);//w=1.0f
+    
     for (int i = 0; i < MAX_BONE_INFLUENCE; i++)
     {
             
@@ -53,8 +56,9 @@ VertexShaderOutput main(SkinnedVertexShaderInput input, uint instanceId : SV_Ins
         totalNormal += localNormal * input.weights[i];
     }
       
-    float4 position = mul(totalPosition, instance.WVP);
-    output.position = mul(position, totalNormal);
+    outLinePos.xyz = (totalPosition.xyz + (normalize(totalNormal.xyz) * 0.05f));
+    
+    output.position = mul(outLinePos, instance.WVP);
     
     output.texcoord = input.texCoords;
     output.normal = normalize(mul(totalNormal, (float3x3) instance.World));

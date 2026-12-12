@@ -527,5 +527,6 @@
     <FxCompile Include="shaders\ObjectOutLine3d.VS.hlsl" />
     <FxCompile Include="shaders\SkinnedObjectOutLine3d.VS.hlsl" />
     <FxCompile Include="shaders\ParticleOutLine.VS.hlsl" />
+    <FxCompile Include="shaders\OutLine.PS.hlsl" />
   </ItemGroup>
 </Project>
