@@ -1,3 +1,4 @@
+// アウトライン用（共通のピクセルシェーダー）
 #include "Object3d.hlsli"
 
 struct OutLinePixelShader
@@ -7,9 +8,10 @@ struct OutLinePixelShader
 
 OutLinePixelShader main(VertexShaderOutput input)
 {
-    
     OutLinePixelShader outline;
-    outline.color =float4 (1.0f, 1.0f, 1.0f, 1.0f);
-    return outline;
 
+    // アウトラインの色
+    outline.color = float4(1.0f, 1.0f, 1.0f, 1.0f);
+
+    return outline;
 }
