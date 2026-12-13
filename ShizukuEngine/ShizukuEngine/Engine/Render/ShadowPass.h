@@ -13,7 +13,7 @@ class ShadowPass
 
 public:
 	bool Initialize(ID3D12Device* device, TextureManager* textureManager,
-		ComPtr<ID3D12RootSignature>& rootSig);
+		ComPtr<ID3D12RootSignature>& rootSig,bool solidMode);
 
 	void Begin(ID3D12GraphicsCommandList* cmd,
 		ID3D12RootSignature* rootSig);

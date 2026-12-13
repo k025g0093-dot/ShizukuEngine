@@ -196,7 +196,7 @@ public:
 	//--------------------------------------------------------------
 	//モデルの描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
 	//--------------------------------------------------------------
-	void DrawModel(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+	void DrawModel(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, bool LightUse = true, int textureIndex = -1);
 
 	//--------------------------------------------------------------
 	//ソケット式モデル描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
@@ -221,6 +221,103 @@ public:
 	//モデルパーティクルの描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャは宣言をしなくても平気です
 	//--------------------------------------------------------------
 	void DrawModelParticle(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+
+
+	//-----------------------------------ワイヤーフレーム描画関数-----------------------------------//
+
+
+	//--------------------------------------------------------------
+	//三角形のワイヤーフレーム描画関数（引数は、位置、回転、スケール、色、テクスチャです）
+	//--------------------------------------------------------------
+	void DrawWireframeTriangle(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+
+	//--------------------------------------------------------------
+	//球体のワイヤーフレーム描画関数（引数は、位置、回転、スケール、色、テクスチャです）
+	//--------------------------------------------------------------
+	void DrawWireframeSphere(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+
+	//--------------------------------------------------------------
+	//線分のワイヤーフレーム描画関数（※まだ中身が無い）（引数は、開始位置、最終地点　色）
+	//--------------------------------------------------------------
+	void DrawWireframeLine(const Vector3& start, const Vector3 end, const Vector4 color);
+
+	//--------------------------------------------------------------
+	//スプライトのワイヤーフレーム描画関数（引数は、左上を起点に下位置、回転、スケール、色、テクスチャです）
+	//--------------------------------------------------------------
+	void DrawWireframeSprite(const Vector2& pos, const float& rot, const float& width, const float& height, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+	
+	//--------------------------------------------------------------
+	//スプライトの範囲指定切り取りのワイヤーフレーム描画関数（引数は、左上を起点に下位置、回転、スケール、色、テクスチャです）
+	//--------------------------------------------------------------
+	void DrawWireframeSpriteRect(const Vector2& pos, const Vector2 srcPos, const Vector2 srcSize, const float rot, const Vector2 size, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+
+	//--------------------------------------------------------------
+	//モデルのワイヤーフレーム描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
+	//--------------------------------------------------------------
+	void DrawWireframeModel(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, bool LightUse = true, int textureIndex = -1);
+
+	//--------------------------------------------------------------
+	//ソケット式モデルのワイヤーフレーム描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
+	//--------------------------------------------------------------
+	void DrawWireframeSocketModel(
+		int modelIndex,
+		const Matrix4x4& worldMatrix,
+		const Vector4 color,
+		int textureIndx
+	);
+
+	//--------------------------------------------------------------
+	//スキンモデルのワイヤーフレーム描画関数（引数は、モデル番号、アニメーション値、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
+	//--------------------------------------------------------------
+	void DrawWireframeSkinnedModel(
+		int modelIndex, int boneSlot,
+		const Vector3& pos, const Vector3& rot, const Vector3& scale,
+		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
+		int textureIndex = -1);
+
+	//-----------------------------------アウトライン描画関数-----------------------------------//
+
+	//--------------------------------------------------------------
+	//アウトライン付きモデルの描画関数（引数は、モデル番号、位置、回転、スケール、色、ライト、テクスチャです）テクスチャ、色は宣言をしなくても平気です
+	//通常の描画の後に、法線方向に押し出した殻をアウトライン用のPSOでもう一度描きます
+	//--------------------------------------------------------------
+	void DrawOutlineModel(
+		int modelIndex, 
+		const Vector3& pos,
+		const Vector3& rot,
+		const Vector3& scale,
+		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
+		int textureIndex = -1);
+
+	//--------------------------------------------------------------
+	//アウトライン付きソケット式モデルの描画関数（引数は、モデル番号、ワールド行列、色、テクスチャです）
+	//通常の描画の後に、法線方向に押し出した殻をアウトライン用のPSOでもう一度描きます
+	//--------------------------------------------------------------
+	void DrawOutlineSocketModel(
+		int modelIndex,
+		const Matrix4x4& worldMatrix,
+		const Vector4 color,
+		int textureIndx
+	);
+
+	//--------------------------------------------------------------
+	//アウトライン付きスキンモデルの描画関数（引数は、モデル番号、アニメーション値、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
+	//通常の描画の後に、アニメーション後の法線方向に押し出した殻をアウトライン用のPSOでもう一度描きます
+	//--------------------------------------------------------------
+	void DrawOutlineSkinnedModel(
+		int modelIndex, int boneSlot,
+		const Vector3& pos, const Vector3& rot, const Vector3& scale,
+		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
+		int textureIndex = -1);
+
+	//--------------------------------------------------------------
+	//モデルパーティクルのワイヤーフレーム描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャは宣言をしなくても平気です
+	//--------------------------------------------------------------
+	void DrawWireframeModelParticle(
+		int modelIndex, const Vector3& pos, 
+		const Vector3& rot, const Vector3& scale, 
+		const Vector4 color = { 1.0f,1.0f,1.0f,1.0f },
+		int textureIndex = -1);
 
 
 

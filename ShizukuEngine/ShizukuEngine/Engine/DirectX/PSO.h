@@ -10,6 +10,9 @@ enum class PipelineType {
     k2D,
     kSkinned3D,
     kParticle,
+    kOutline3D,
+    kOutlineSkinned3D,
+    kOutlineParticle,
 };
 
 enum BlendMode {
@@ -40,7 +43,8 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
     ComPtr<ID3D12RootSignature>& rootSignature,
     HRESULT& hr,
     PipelineType type,
-    BlendMode blendMode
+    BlendMode blendMode,
+    bool solidMode
 );
 
 //ルートシグネチャの作成関数
@@ -55,6 +59,14 @@ ComPtr<ID3D12RootSignature> CreateRootSignature(
 
 //陰用のパイプラインステート作成関数
 ComPtr<ID3D12PipelineState> CreateShadowPipelineState(
+    ID3D12Device* device,
+    ComPtr<ID3D12RootSignature>& rootSignature,
+    HRESULT& hr, PipelineType type,
+    bool solidMode
+);
+
+//アウトライン用のパイプラインステート作成関数
+ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
     ID3D12Device* device,
     ComPtr<ID3D12RootSignature>& rootSignature,
     HRESULT& hr, PipelineType type
@@ -72,5 +84,5 @@ ComPtr<ID3D12PipelineState> CreateLinePipelineState(
 );
 
 D3D12_BLEND_DESC CreateBlendState(BlendMode blendMode);
-D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type);
+D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type,bool solidMode);
 D3D12_DEPTH_STENCIL_DESC CreateDepthStencilState(PipelineType type);

@@ -27,12 +27,25 @@ void RenderRequests::InitRender(
 	/*各PSOの作成*/
 	for (int i = 0; i < kCountOfBlendMode; i++) {
 		const BlendMode blendMode = static_cast<BlendMode>(i);
-		pipelineState3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k3D, blendMode);
-		pipelineStateSkinned3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kSkinned3D, blendMode);
-		pipelineStateParticle3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kParticle, blendMode);
-		pipelineState2D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k2D, blendMode);
+		pipelineState3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k3D, blendMode, true);
+		pipelineStateSkinned3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kSkinned3D, blendMode, true);
+		pipelineStateParticle3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kParticle, blendMode, true);
+		pipelineState2D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k2D, blendMode, true);
+
+		/*ワイヤーフレーム用描画PSO作成*/
+		solidPipelineState3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k3D, blendMode, false);
+		solidPipelineStateSkinned3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kSkinned3D, blendMode, false);
+		solidPipelineStateParticle3D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::kParticle, blendMode, false);
+		solidPipelineState2D[blendMode] = CreatePipelineStateDesc(mDevice, rootSignature, hr, PipelineType::k2D, blendMode, false);
 	}
-	mShadowPass.Initialize(device.Get(), mTextureManager, rootSignature);
+
+
+	/*アウトライン描画用PSO作成*/
+	outLinePipelineState3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kOutline3D);
+	outLinePipelineStateSkinned3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kOutlineSkinned3D);
+	outLinePipelineStateParticle3D = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kOutlineParticle);
+
+	mShadowPass.Initialize(device.Get(), mTextureManager, rootSignature,true);
 
 	mSkinnedInstanceBuffer = CreateBufferResource(mDevice, sizeof(Matrix4x4) * kMaxBones * mMaxDrawCount);
 	mSkinnedInstanceBuffer->Map(0, nullptr, reinterpret_cast<void**>(&mMappedBoneMatrices));
@@ -152,7 +165,8 @@ void RenderRequests::Render3DTarget(
 
 	std::sort(sortedRequests.begin(), sortedRequests.end(),
 		[](const DrawRequest& a, const DrawRequest& b) {
-			// renderOrdeを最優先で描画（小さいほうを優先して描画）
+			if (a.textureIndex != b.textureIndex)return a.textureIndex < b.textureIndex;
+			// renderOrdeを最優先で描画
 			if (a.renderOrder != b.renderOrder)return a.renderOrder < b.renderOrder;
 			//パーティクルごと
 			if (a.isParticle != b.isParticle)return a.isParticle < b.isParticle;
@@ -160,7 +174,6 @@ void RenderRequests::Render3DTarget(
 			if (a.blendMode != b.blendMode)return a.blendMode < b.blendMode;
 			//バッチ化処理
 			if (a.model != b.model)return a.model < b.model;
-			if (a.textureIndex != b.textureIndex)return a.textureIndex < b.textureIndex;
 
 
 			return false;
@@ -274,15 +287,25 @@ void RenderRequests::Render3DTarget(
 
 		//パーティクルかの確認をしてブレンドモードを選択
 		ID3D12PipelineState* pipelineState{};
-		if (head.isParticle) {
+		if (head.isParticle && head.solidMode) {
 			pipelineState = pipelineStateParticle3D[head.blendMode].Get();
 		}
-		else if (head.isSkinnedModel) {
+		else if (head.isParticle && !head.solidMode) {
+			pipelineState = solidPipelineStateParticle3D[head.blendMode].Get();
+		}
+		else if (head.isSkinnedModel && head.solidMode) {
 			pipelineState = pipelineStateSkinned3D[head.blendMode].Get();
 		}
-		else {
+		else if (head.isSkinnedModel && !head.solidMode) {
+			pipelineState = solidPipelineStateSkinned3D[head.blendMode].Get();
+		}
+		else if (head.solidMode) {
 			pipelineState = pipelineState3D[head.blendMode].Get();
 		}
+		else {
+			pipelineState = solidPipelineState3D[head.blendMode].Get();
+		}
+
 
 		//パイプが前回と違う場合切り替えを行う
 		if (pipelineState != currentPipelineState) {
@@ -302,7 +325,8 @@ void RenderRequests::Render3DTarget(
 				next.renderOrder != head.renderOrder ||
 				next.blendMode != head.blendMode ||
 				next.isParticle != head.isParticle ||
-				next.isSkinnedModel != head.isSkinnedModel
+				next.isSkinnedModel != head.isSkinnedModel||
+				next.solidMode!=head.solidMode
 				) {
 				break;
 			}
@@ -340,10 +364,39 @@ void RenderRequests::Render3DTarget(
 				startIndex
 			);
 		}
+		
+		/*アウトライン用の描画設定*/
+		if (head.outline) {
+
+			{
+
+				if (head.isSkinnedModel) {
+					pipelineState = outLinePipelineStateSkinned3D.Get();
+				}
+				else if (head.isParticle) {
+					pipelineState = outLinePipelineStateParticle3D.Get();
+				}
+				else {
+					pipelineState = outLinePipelineState3D.Get();
+				}
+
+				if (pipelineState != currentPipelineState) {
+					commandList->SetPipelineState(pipelineState);
+					currentPipelineState = pipelineState;
+				}
+				//スタートのインデックスにインスタンス「スタート」のインデックスを渡す
+				UINT startIndex = (UINT)(start);
+				head.model->Draw(
+					commandList.Get(),
+					(UINT)(count),
+					startIndex
+				);
+
+			}
+		}
 
 		start += count;
 	}
-
 }
 
 #pragma endregion
@@ -432,8 +485,17 @@ void RenderRequests::Render2DTarget(
 		//ソートの一番最初の値を入れるheadに入れる
 		const DrawRequest& head = sortedRequests[start];
 
+		ID3D12PipelineState* pipelineState{};
+
+		if (head.solidMode) {
+			pipelineState = pipelineState2D[head.blendMode].Get();
+		}
+		else {
+			pipelineState = solidPipelineState2D[head.blendMode].Get();
+		}
+
 		if (head.blendMode != currentBlendMode) {
-			commandList->SetPipelineState(pipelineState2D[head.blendMode].Get());
+			commandList->SetPipelineState(pipelineState);
 			currentBlendMode = head.blendMode;
 		}
 

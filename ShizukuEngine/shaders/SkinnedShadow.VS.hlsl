@@ -23,7 +23,7 @@ struct SkinnedVertexShaderInput
     float4 weights : BLENDWEIGHT;
 };
 
-static const int MAX_BONES = 200;
+static const int MAX_BONES = 300;
 static const int MAX_BONE_INFLUENCE = 4;
 
 struct BoneMatrices
