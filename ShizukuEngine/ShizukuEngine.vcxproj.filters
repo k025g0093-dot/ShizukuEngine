@@ -485,6 +485,9 @@
     <ClInclude Include="Game\SceneManger.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="ShizukuEngine\Engine\Math\ease.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\Light.hlsli">

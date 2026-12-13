@@ -232,6 +232,7 @@
     <ClInclude Include="Game\SceneManger.h" />
     <ClInclude Include="ShizukuEngine\Engine\Collision\BoneCollider.h" />
     <ClInclude Include="ShizukuEngine\Engine\Collision\Sapaes.h" />
+    <ClInclude Include="ShizukuEngine\Engine\Math\ease.h" />
     <ClInclude Include="ShizukuEngine\Engine\Model\Primitive\Line.h" />
     <ClInclude Include="ShizukuEngine\Engine\Particle\GPUParticleManager.h" />
     <ClInclude Include="ShizukuEngine\Engine\DirectX\ComputePipeline.h" />
