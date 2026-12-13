@@ -41,9 +41,9 @@ void RenderRequests::InitRender(
 
 
 	/*アウトライン描画用PSO作成*/
-	outLinePipelineState3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::k3D);
-	outLinePipelineStateSkinned3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kSkinned3D);
-	outLinePipelineStateParticle3D = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kParticle);
+	outLinePipelineState3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kOutline3D);
+	outLinePipelineStateSkinned3D= CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kOutlineSkinned3D);
+	outLinePipelineStateParticle3D = CreateOutlinePipelineState(mDevice, rootSignature, hr, PipelineType::kOutlineParticle);
 
 	mShadowPass.Initialize(device.Get(), mTextureManager, rootSignature,true);
 

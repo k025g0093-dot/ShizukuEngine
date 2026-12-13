@@ -34,6 +34,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Vector3 dancePos = { 2.0f, 0.0f, 0.0f };
 	Vector3 danceRot = { 0.0f, 3.14159265f, 0.0f };//カメラの方を向かせる
 	Vector3 danceScale = { 1.0f, 1.0f, 1.0f };
+	bool isDanceOutline = true;//アウトライン付きで描くか
 
 	//---------- 天球の大きさ（ImGuiで変えられる） ----------
 	float skyDomeScale = 1.0f;
@@ -86,7 +87,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			engine->DrawModel(
 				skyDome,
 				{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { skyDomeScale, skyDomeScale, skyDomeScale },
-				{ 1.0f, 1.0f, 1.0f, 1.0f }, false
+				{ 0.0f, 0.0f, 0.0f, 1.0f }, false
 			);
 
 			//---------- 地面 ----------
@@ -116,7 +117,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			//---------- 踊るアニメーションのモデル ----------
 			if (isDanceReady) {
-				engine->DrawSkinnedModel(danceModel, danceAnimator, dancePos, danceRot, danceScale);
+				if (isDanceOutline) {
+					engine->DrawOutlineSkinnedModel(danceModel, danceAnimator, dancePos, danceRot, danceScale);
+				}
+				else {
+					engine->DrawSkinnedModel(danceModel, danceAnimator, dancePos, danceRot, danceScale);
+				}
 			}
 
 #ifdef USE_IMGUI
@@ -125,6 +131,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (!isDanceReady) {
 				ImGui::Text("読み込みに失敗したので描いていない");
 			}
+			ImGui::Checkbox("アウトライン付きで描く", &isDanceOutline);
 			ImGui::DragFloat3("位置", &dancePos.x, 0.05f);
 			ImGui::SliderAngle("回転 Y", &danceRot.y, -180.0f, 180.0f);
 			ImGui::DragFloat3("大きさ", &danceScale.x, 0.01f, 0.001f, 100.0f, "%.3f");

@@ -597,30 +597,28 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 
 	switch (type)
 	{
-	case PipelineType::k3D://通常の3Dオブジェクト
+	case PipelineType::kOutline3D://通常の3Dオブジェクト
 
 		vertexShaderBlob = CompileShader(
 			L"shaders/ObjectOutLine3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		break;
-	case PipelineType::kSkinned3D://ボーンのあるオブジェクト
+	case PipelineType::kOutlineSkinned3D://ボーンのあるオブジェクト
 
 		vertexShaderBlob = CompileShader(
 			L"shaders/SkinnedObjectOutLine3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		break;
-	case PipelineType::kParticle://パーティクル用
+	case PipelineType::kOutlineParticle://パーティクル用
 
 		vertexShaderBlob = CompileShader(
 			L"shaders/ParticleOutLine.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		break;
 	default:
-
 		assert(vertexShaderBlob);
-
 		break;
 	}
 
@@ -631,11 +629,14 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 	assert(pixelShaderBlob);
 
 
-	// 各設定の生成（入力レイアウトは3D・2D共通、残り3つは種類で切り替え）
+	// 各設定の生成
+	/*アウトライン用スキンモデルかで分岐*/
 	D3D12_INPUT_LAYOUT_DESC inputLayout =
-		(type == PipelineType::kSkinned3D) ? CreateSkinnedLayout() : CreateLayout();
+		(type == PipelineType::kOutlineSkinned3D) ? CreateSkinnedLayout() : CreateLayout();
+
 	D3D12_RASTERIZER_DESC rasterizerDesc = CreateRasterizerState(type, true);
 	D3D12_DEPTH_STENCIL_DESC depthStencilDesc = CreateDepthStencilState(type);
+	D3D12_BLEND_DESC blendDesc = CreateBlendState(kBlendModeNone);
 
 	// PSOの設定をまとめる
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicsPipelineStateDesc{};
@@ -658,6 +659,7 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 	};
 
 	// ブレンド・ラスタライザ・深度の設定
+	graphicsPipelineStateDesc.BlendState = blendDesc;
 	graphicsPipelineStateDesc.RasterizerState = rasterizerDesc;
 	graphicsPipelineStateDesc.DepthStencilState = depthStencilDesc;
 	graphicsPipelineStateDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
