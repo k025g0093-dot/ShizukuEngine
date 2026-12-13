@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include "IScene.h"
 #include "../ShizukuEngine/ShizukuEngine.h"
 #include "Fade.h"
@@ -20,7 +21,7 @@ private:
 
 	Phese mPhese = Phese::kFadeIn;
 
-	Fade* mFade = nullptr;
+	std::unique_ptr<Fade> mFade;
 
 	//素材（モデルど）int型で指定
 

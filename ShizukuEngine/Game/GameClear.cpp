@@ -3,7 +3,8 @@
 void GameClear::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
-	mFade = new Fade();
+	//作り直すと、前の Fade は unique_ptr が自動で消す
+	mFade = std::make_unique<Fade>();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
