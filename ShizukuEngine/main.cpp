@@ -14,6 +14,29 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//---------- 読み込み ----------
 	int terrain = engine->LoadModel("resources/terrain/terrain.obj");//地面
 	int gravestone = engine->LoadModel("resources/Gravestone/Gravestone.fbx");//確認用のモデル
+	int skyDome = engine->LoadModel("resources/skyDome/skyDome.fbx");//天球
+
+	//---------- 踊るアニメーションのモデル ----------
+	//walkAnimation.fbx のボーンを使って作った、手を振りながら弾んで踊るアニメーション（2秒でループ）
+	//モデルとアニメーションは同じファイルから読む
+	int danceModel = engine->LoadSkinnedModel("resources/AnimationModel/danceAnimation.fbx");
+	int danceAnimation = -1;
+	int danceAnimator = -1;
+	if (danceModel != -1) {
+		danceAnimation = engine->LoadAnimation("resources/AnimationModel/danceAnimation.fbx", danceModel);
+	}
+	if (danceAnimation != -1) {
+		danceAnimator = engine->CreateAnimator(danceAnimation);//ループで再生される
+	}
+	//モデルとアニメーションの両方がそろったときだけ描く
+	const bool isDanceReady = (danceModel != -1 && danceAnimator != -1);
+
+	Vector3 dancePos = { 2.0f, 0.0f, 0.0f };
+	Vector3 danceRot = { 0.0f, 3.14159265f, 0.0f };//カメラの方を向かせる
+	Vector3 danceScale = { 1.0f, 1.0f, 1.0f };
+
+	//---------- 天球の大きさ（ImGuiで変えられる） ----------
+	float skyDomeScale = 1.0f;
 
 	//---------- 歩くアニメーションのモデル ----------
 	//モデルとアニメーションは同じファイルから読む
@@ -59,6 +82,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			engine->PreDraw();
 
+			//---------- 天球（ライトの影響を受けないようにする） ----------
+			engine->DrawModel(
+				skyDome,
+				{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { skyDomeScale, skyDomeScale, skyDomeScale },
+				{ 1.0f, 1.0f, 1.0f, 1.0f }, false
+			);
+
 			//---------- 地面 ----------
 			if (isTerrainWireframe) {
 				engine->DrawWireframeModel(
@@ -84,30 +114,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				engine->DrawModel(gravestone, modelPos, modelRot, modelScale);
 			}
 
-			//---------- 歩くアニメーションのモデル ----------
-			if (isWalkReady) {
-				if (isWalkWireframe) {
-					engine->DrawWireframeSkinnedModel(walkModel, walkAnimator, walkPos, walkRot, walkScale);
-				}
-				else if (isWalkOutline) {
-					engine->DrawOutlineSkinnedModel(walkModel, walkAnimator, walkPos, walkRot, walkScale);
-				}
-				else {
-					engine->DrawSkinnedModel(walkModel, walkAnimator, walkPos, walkRot, walkScale);
-				}
+			//---------- 踊るアニメーションのモデル ----------
+			if (isDanceReady) {
+				engine->DrawSkinnedModel(danceModel, danceAnimator, dancePos, danceRot, danceScale);
 			}
 
 #ifdef USE_IMGUI
-			ImGui::Begin("歩くモデル");
-			ImGui::Text("スキンモデル %d / アニメーション %d / 再生役 %d", walkModel, walkAnimation, walkAnimator);
-			if (!isWalkReady) {
+			ImGui::Begin("踊るモデルと天球");
+			ImGui::Text("スキンモデル %d / アニメーション %d / 再生役 %d", danceModel, danceAnimation, danceAnimator);
+			if (!isDanceReady) {
 				ImGui::Text("読み込みに失敗したので描いていない");
 			}
-			ImGui::Checkbox("ワイヤーフレームで描く", &isWalkWireframe);
-			ImGui::Checkbox("アウトライン付きで描く", &isWalkOutline);
-			ImGui::DragFloat3("位置", &walkPos.x, 0.05f);
-			ImGui::SliderAngle("回転 Y", &walkRot.y, -180.0f, 180.0f);
-			ImGui::DragFloat3("大きさ", &walkScale.x, 0.001f, 0.001f, 100.0f, "%.3f");
+			ImGui::DragFloat3("位置", &dancePos.x, 0.05f);
+			ImGui::SliderAngle("回転 Y", &danceRot.y, -180.0f, 180.0f);
+			ImGui::DragFloat3("大きさ", &danceScale.x, 0.01f, 0.001f, 100.0f, "%.3f");
+			ImGui::Separator();
+			ImGui::Text("天球 %d", skyDome);
+			ImGui::DragFloat("天球の大きさ", &skyDomeScale, 0.1f, 0.01f, 1000.0f);
 			ImGui::End();
 
 			ImGui::Begin("ワイヤーフレームの確認");
