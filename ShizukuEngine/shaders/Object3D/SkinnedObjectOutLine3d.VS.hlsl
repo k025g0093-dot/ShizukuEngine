@@ -57,7 +57,7 @@ VertexShaderOutput main(SkinnedVertexShaderInput input, uint instanceId : SV_Ins
     }
 
     // 法線方向に押し出す
-    outLinePos.xyz = (totalPosition.xyz + (normalize(totalNormal.xyz) * 0.005f));
+    outLinePos.xyz = (totalPosition.xyz + (normalize(totalNormal.xyz) * 0.002f));
 
     output.position = mul(outLinePos, instance.WVP);
     output.texcoord = input.texCoords;

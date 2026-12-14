@@ -386,44 +386,44 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
 	case PipelineType::k3D://通常の3Dオブジェクト
 		
 		vertexShaderBlob = CompileShader(
-			L"shaders/Object3d.VS.hlsl", L"vs_6_0",
+			L"shaders/Object3D/Object3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		pixelShaderBlob = CompileShader(
-			L"shaders/Object3d.PS.hlsl", L"ps_6_0",
+			L"shaders/Object3D/Object3d.PS.hlsl", L"ps_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		
 		break;
 	case PipelineType::kSkinned3D://ボーンのあるオブジェクト
 		
 		vertexShaderBlob = CompileShader(
-			L"shaders/SkinnedObject3d.VS.hlsl", L"vs_6_0",
+			L"shaders/Object3D/SkinnedObject3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		pixelShaderBlob = CompileShader(
-			L"shaders/Object3d.PS.hlsl", L"ps_6_0",
+			L"shaders/Object3D/Object3d.PS.hlsl", L"ps_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		
 		break;
 	case PipelineType::k2D:
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/Object3d.VS.hlsl", L"vs_6_0",
+			L"shaders/Object3D/Object3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		pixelShaderBlob = CompileShader(
-			L"shaders/Object3d.PS.hlsl", L"ps_6_0",
+			L"shaders/Object3D/Object3d.PS.hlsl", L"ps_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		
 		break;
 	case PipelineType::kParticle://パーティクル用
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/Particle.VS.hlsl", L"vs_6_0",
+			L"shaders/Particle/Particle.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		pixelShaderBlob = CompileShader(
-			L"shaders/Particle.PS.hlsl", L"ps_6_0",
+			L"shaders/Particle/Particle.PS.hlsl", L"ps_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		break;
@@ -513,13 +513,13 @@ ComPtr<ID3D12PipelineState> CreateShadowPipelineState(
 	{
 	case PipelineType::k3D:
 		vertexShaderBlob = CompileShader(
-			L"shaders/shadow.VS.hlsl", L"vs_6_0",
+			L"shaders/Object3D/shadow.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		break;
 
 	case PipelineType::kSkinned3D:
 		vertexShaderBlob = CompileShader(
-			L"shaders/SkinnedShadow.VS.hlsl", L"vs_6_0",
+			L"shaders/Object3D/SkinnedShadow.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		break;
 
@@ -600,21 +600,21 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 	case PipelineType::kOutline3D://通常の3Dオブジェクト
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/ObjectOutLine3d.VS.hlsl", L"vs_6_0",
+			L"shaders/Object3D/ObjectOutLine3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		break;
 	case PipelineType::kOutlineSkinned3D://ボーンのあるオブジェクト
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/SkinnedObjectOutLine3d.VS.hlsl", L"vs_6_0",
+			L"shaders/Object3D/SkinnedObjectOutLine3d.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 
 		break;
 	case PipelineType::kOutlineParticle://パーティクル用
 
 		vertexShaderBlob = CompileShader(
-			L"shaders/ParticleOutLine.VS.hlsl", L"vs_6_0",
+			L"shaders/Particle/ParticleOutLine.VS.hlsl", L"vs_6_0",
 			dxcUtils, dxcCompiler, includeHandler);
 		break;
 	default:
@@ -623,7 +623,7 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 	}
 
 	pixelShaderBlob= CompileShader(
-		L"shaders/OutLine.PS.hlsl", L"ps_6_0",
+		L"shaders/Object3D/OutLine.PS.hlsl", L"ps_6_0",
 		dxcUtils, dxcCompiler, includeHandler);
 
 	assert(pixelShaderBlob);
@@ -736,8 +736,8 @@ ComPtr<ID3D12PipelineState> CreateLinePipelineState(
 	DxcCompilerInclude(hr, dxcUtils, dxcCompiler, includeHandler);
 
 	//シェーダー読み込み
-	IDxcBlob* vertexBlob = CompileShader(L"shaders/Line.VS.hlsl", L"vs_6_0", dxcUtils, dxcCompiler, includeHandler);
-	IDxcBlob* pixelBlob = CompileShader(L"shaders/Line.PS.hlsl", L"ps_6_0", dxcUtils, dxcCompiler, includeHandler);
+	IDxcBlob* vertexBlob = CompileShader(L"shaders/Line/Line.VS.hlsl", L"vs_6_0", dxcUtils, dxcCompiler, includeHandler);
+	IDxcBlob* pixelBlob = CompileShader(L"shaders/Line/Line.PS.hlsl", L"ps_6_0", dxcUtils, dxcCompiler, includeHandler);
 
 	//ルートシグネチャを設定
 	rootSignature = CreateLineRootSignature(device, hr);
