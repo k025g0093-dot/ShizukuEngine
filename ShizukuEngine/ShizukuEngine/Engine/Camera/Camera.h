@@ -6,8 +6,8 @@ class Camera {
 public:
     Camera() {
         transform.scale = { 1.0f, 1.0f,  1.0f };
-        transform.rotate = { 0.9f, 0.0f,  0.0f };
-        transform.translate = { 0.0f, 30.0f, -20.0f };
+        transform.rotate = { 0.0f, 0.0f,  0.0f };
+        transform.translate = { 0.0f, 0.0f, 0.0f };
         mNearPlane = 0.1f;
         mFarPlane = 10000.0f;
     }

@@ -469,7 +469,7 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
 
 	// レンダーターゲットの設定
 	graphicsPipelineStateDesc.NumRenderTargets = 1;
-	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
 	// プリミティブトポロジーの設定（STRIPも三角形の仲間なのでTRIANGLEのまま）
 	graphicsPipelineStateDesc.PrimitiveTopologyType =
@@ -666,7 +666,7 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
 
 	// レンダーターゲットの設定
 	graphicsPipelineStateDesc.NumRenderTargets = 1;
-	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
 	// プリミティブトポロジーの設定（STRIPも三角形の仲間なのでTRIANGLEのまま）
 	graphicsPipelineStateDesc.PrimitiveTopologyType =
@@ -779,7 +779,7 @@ ComPtr<ID3D12PipelineState> CreateLinePipelineState(
 	psoDesc.DepthStencilState = depth;
 	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	psoDesc.NumRenderTargets = 1;
-	psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
 	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
 	psoDesc.SampleDesc.Count = 1;
 	psoDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
