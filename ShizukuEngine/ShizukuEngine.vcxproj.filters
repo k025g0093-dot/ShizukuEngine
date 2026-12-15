@@ -538,5 +538,6 @@
     <FxCompile Include="shaders\Particle\ParticleOutLine.VS.hlsl" />
     <FxCompile Include="shaders\Object3D\OutLine.PS.hlsl" />
     <FxCompile Include="shaders\ToneMappingShader.hlsl" />
+    <FxCompile Include="shaders\BloomShader.hlsl" />
   </ItemGroup>
 </Project>
