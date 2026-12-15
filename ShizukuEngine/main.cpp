@@ -87,7 +87,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			engine->DrawModel(
 				skyDome,
 				{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { skyDomeScale, skyDomeScale, skyDomeScale },
-				{ 0.0f, 0.0f, 0.0f, 1.0f }, false
+				{ 1.0f, 1.0f, 1.0f, 1.0f }, false
 			);
 
 			//---------- 地面 ----------
