@@ -504,6 +504,7 @@
     </None>
     <None Include="shaders\Particle.hlsli" />
     <None Include=".editorconfig" />
+    <None Include="shaders\PostEffect.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="ShizukuEngine.rc">
