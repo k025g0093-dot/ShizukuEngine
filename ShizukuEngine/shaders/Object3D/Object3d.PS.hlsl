@@ -23,6 +23,8 @@ struct Camera
 struct PixelShaderOutput
 {
     float32_t4 color : SV_TARGET0;
+    float4 normal : SV_TARGET1;
+    float4 highLum : SV_TARGET2;
 };
 
 
@@ -79,7 +81,7 @@ out float3 lightDir, out float attenuation
     {
         lightDir = -normalize(light.direction);
     }
-    else if (light.type==1)//ポイントライト
+    else if (light.type == 1)//ポイントライト
     {
         float3 toLight = light.position - worldPosition;
         float dist = length(toLight);
@@ -178,7 +180,15 @@ PixelShaderOutput main(VertexShaderOutput input)
     {
         output.color = input.color * textureColor;
     }
-
+    
+    //法線
+    output.normal = float4(normalize(input.normal) * 0.5f + 0.5f, 1.0f);
+    
+    //明るさ一定以上残ってる場所を残す
+    float luminance = dot(float3(0.299f, 0.587f, 0.114f), output.color.rgb);
+    output.highLum = (luminance > 0.9f) ? output.color : float4(0.0f, 0.0f, 0.0f, 0.0f);
+    
+    
     // 透明な部分は描かない
     if (output.color.a == 0.0f || textureColor.a == 0.0f)
     {

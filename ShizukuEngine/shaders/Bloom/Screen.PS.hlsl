@@ -1,4 +1,4 @@
-#include"../PostEffect.hlsli"
+#include"PostEffect.hlsli"
 
 //シーンの色にブルームを足して画面に出す
 float4 main(Output input) : SV_TARGET
