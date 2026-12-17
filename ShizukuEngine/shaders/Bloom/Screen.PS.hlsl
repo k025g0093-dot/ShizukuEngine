@@ -7,7 +7,7 @@ float4 main(Output input) : SV_TARGET
     float4 result = texColor;
 	
     float4 bloomColor = texBloomResult.Sample(smp, input.uv);
-    result += bloomColor;
+    result += bloomColor*0.5f;
   
     return result;
 }

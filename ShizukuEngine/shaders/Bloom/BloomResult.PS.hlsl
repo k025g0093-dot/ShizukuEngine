@@ -31,5 +31,5 @@ float4 main(Output input) : SV_TARGET
     texHighLum.GetDimensions(hw, hh);
     float4 highLumBlur = Get5x5GaussianBlur(texHighLum, smp, input.uv, 1.0f / hw, 1.0f / hh, float4(0.0f, 0.0f, 1.0f, 1.0f));
 
-    return saturate(bloomSum) + highLumBlur;
+    return saturate(bloomAccum) + highLumBlur;
 }

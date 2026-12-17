@@ -186,7 +186,7 @@ PixelShaderOutput main(VertexShaderOutput input)
     
     //明るさ一定以上残ってる場所を残す
     float luminance = dot(float3(0.299f, 0.587f, 0.114f), output.color.rgb);
-    output.highLum = (luminance > 0.9f) ? output.color : float4(0.0f, 0.0f, 0.0f, 0.0f);
+    output.highLum = (luminance > 0.95f) ? output.color : float4(0.0f, 0.0f, 0.0f, 0.0f);
     
     
     // 透明な部分は描かない
