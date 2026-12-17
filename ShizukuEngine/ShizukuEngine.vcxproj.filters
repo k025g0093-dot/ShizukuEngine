@@ -541,5 +541,6 @@
     <FxCompile Include="shaders\ToneMappingShader.hlsl" />
     <FxCompile Include="shaders\BloomShader.hlsl" />
     <FxCompile Include="shaders\GaussianBlur.hlsl" />
+    <FxCompile Include="shaders\BlurShrink.PS.hlsl" />
   </ItemGroup>
 </Project>

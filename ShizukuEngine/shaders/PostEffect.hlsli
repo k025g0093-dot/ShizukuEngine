@@ -1,4 +1,19 @@
 
+Texture2D<float4> tex : register(t0);
+Texture2D<float4> texNormal : register(t1);
+Texture2D<float4> texHighLum : register(t2);
+Texture2D<float4> texShrinkHighLum : register(t3);
+Texture2D<float4> texBloomResult : register(t4);
+
+SamplerState smp : register(s0);
+
+struct Output
+{
+    float4 svpos : SV_POSITION;
+    float2 uv : TEXCOORD;
+};
+
+
 static const float kGaussian5x5[5][5] =
 {
     { 1 / 273.0, 4 / 273.0, 7 / 273.0, 4 / 273.0, 1 / 273.0 },
