@@ -539,8 +539,9 @@
     <FxCompile Include="shaders\Particle\ParticleOutLine.VS.hlsl" />
     <FxCompile Include="shaders\Object3D\OutLine.PS.hlsl" />
     <FxCompile Include="shaders\ToneMappingShader.hlsl" />
-    <FxCompile Include="shaders\BloomShader.hlsl" />
-    <FxCompile Include="shaders\GaussianBlur.hlsl" />
-    <FxCompile Include="shaders\BlurShrink.PS.hlsl" />
+    <FxCompile Include="shaders\Bloom\BlurShrink.PS.hlsl" />
+    <FxCompile Include="shaders\Bloom\PostEffect.VS.hlsl" />
+    <FxCompile Include="shaders\Bloom\BloomResult.PS.hlsl" />
+    <FxCompile Include="shaders\Bloom\Screen.PS.hlsl" />
   </ItemGroup>
 </Project>

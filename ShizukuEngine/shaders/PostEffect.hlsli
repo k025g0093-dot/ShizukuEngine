@@ -13,6 +13,7 @@ struct Output
     float2 uv : TEXCOORD;
 };
 
+static const int kBloomIteration = 8;
 
 static const float kGaussian5x5[5][5] =
 {
