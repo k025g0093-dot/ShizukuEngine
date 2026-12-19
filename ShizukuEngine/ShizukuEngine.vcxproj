@@ -155,6 +155,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="ShizukuEngine\Engine\Render\BloomBuffer.cpp" />
     <ClCompile Include="ShizukuEngine\Engine\Render\BloomPass.cpp" />
     <ClCompile Include="Game\CutIn\CutIn.cpp" />
     <ClCompile Include="Game\Enemy\Enemy.cpp" />
@@ -221,6 +222,7 @@
     <ClCompile Include="ShizukuEngine\Engine\Model\3DAnimation\SkinnedModel.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ShizukuEngine\Engine\Render\BloomBuffer.h" />
     <ClInclude Include="ShizukuEngine\Engine\Render\BloomPass.h" />
     <ClInclude Include="Game\CutIn\CutIn.h" />
     <ClInclude Include="Game\Enemy\Enemy.h" />
