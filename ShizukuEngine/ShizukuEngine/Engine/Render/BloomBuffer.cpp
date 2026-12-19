@@ -23,22 +23,49 @@ ID3D12Device* device,
     
     for (int i = 0; i < kCount;i++) {
         if (Index(i) == Index::kHighLumShrink) {
-            mWidth / 2.0f;
+            mWidth =width / 2.0f;
         }
+
+        //Normalだけ設定をUNORMにする
+        mFormats[kScene]=DXGI_FORMAT_B8G8R8X8_UNORM_SRGB;
+        mFormats[kNormal]=DXGI_FORMAT_B8G8R8X8_UNORM;
+        mFormats[kHighLum]=DXGI_FORMAT_B8G8R8X8_UNORM_SRGB;
+        mFormats[kHighLumShrink]=DXGI_FORMAT_B8G8R8X8_UNORM_SRGB;
+        mFormats[kBloomResult]=DXGI_FORMAT_B8G8R8X8_UNORM_SRGB;
+
         CreateTexture(device, textureManager, Index(i), mWidth, mHeight);
     }
     return true;
 }
 
+//コマンドリストのディスクリプトテーブルの設定を行う
 void BloomBuffer::Bind(
     ID3D12GraphicsCommandList* cmdList,
     int rootParamIndex
 ) {
-
     cmdList->SetGraphicsRootDescriptorTable(rootParamIndex, mSrvGpuHandle);
-
 }
 
+
+void BloomBuffer::TransitionToSrv(ID3D12GraphicsCommandList* cmdList,Index index) {
+    D3D12_RESOURCE_BARRIER barrier{};
+    barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    barrier.Transition.pResource = mResources[index].Get();
+    barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+    barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+    cmdList->ResourceBarrier(1, &barrier);
+}
+
+void BloomBuffer::TransitionToRenderTarget(ID3D12GraphicsCommandList* cmdList,Index index) {
+    D3D12_RESOURCE_BARRIER barrier{};
+    barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    barrier.Transition.pResource = mResources[index].Get();
+    barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+    barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+    cmdList->ResourceBarrier(1, &barrier);
+}
 
 
 
@@ -88,7 +115,7 @@ void BloomBuffer::CreateTexture(
     // DSV作成
     D3D12_RENDER_TARGET_VIEW_DESC dsvDesc{};
     dsvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
-    dsvDesc.Format = DXGI_FORMAT_D32_FLOAT;
+    dsvDesc.Format = mFormats[index];
     device->CreateRenderTargetView(mResources[index].Get(), &dsvDesc,
         mRtvHeap->GetCPUDescriptorHandleForHeapStart());
 
@@ -97,11 +124,15 @@ void BloomBuffer::CreateTexture(
     int slot = textureManager->AllocateSrv();
     if (slot < 0) { return ; }
     D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = textureManager->GetCPUHandle(slot);
-    mSrvGpuHandle = textureManager->GetGPUHandle(slot);
+    
+    if (index == Index::kScene) {
+        mSrvGpuHandle = textureManager->GetGPUHandle(slot);
+        mSrvHeapSlot = slot;
+    }
     _ASSERT_EXPR(mSrvGpuHandle.ptr != 0, L"mSrvGpuHandle is 0 after setup");
 
     D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
-    srvDesc.Format = DXGI_FORMAT_D32_FLOAT;
+    srvDesc.Format = mFormats[index];
     srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
     srvDesc.Texture2D.MipLevels = 1;
     srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
