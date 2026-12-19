@@ -35,9 +35,12 @@ public:
 	void TransitionToRenderTarget(ID3D12GraphicsCommandList* cmdList, Index index);
 
 	ID3D12Resource* GetTexture(Index index) const { return mResources[index].Get(); }
+
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSrvGpuHandle() const { return mSrvGpuHandle; }//t0 の位置
-	D3D12_CPU_DESCRIPTOR_HANDLE GetRtvCpuHandle(Index index) const { return mRtvHandles[index]; }
+	D3D12_CPU_DESCRIPTOR_HANDLE GetRtvCpuHandle(Index index);
+
 	DXGI_FORMAT GetFormat(Index index) const { return mFormats[index]; }
+
 	UINT GetWidth() const { return mWidth; }
 	UINT GetHeight() const { return mHeight; }
 
@@ -46,7 +49,10 @@ private:
 	//テクスチャ1枚とRTV・SRVを作る
 	void CreateTexture(ID3D12Device* device, TextureManager* textureManager, Index index, UINT width, UINT height);
 
-	ComPtr<ID3D12DescriptorHeap> mRtvHeap;// RTV用ヒープ（5個
+
+private:
+
+	ComPtr<ID3D12DescriptorHeap> mRtvHeap;// RTV用ヒープ（5個）
 
 	std::array<ComPtr<ID3D12Resource>, kCount> mResources;// テクスチャ本体（5枚）
 
@@ -56,7 +62,11 @@ private:
 
 	D3D12_GPU_DESCRIPTOR_HANDLE mSrvGpuHandle{};// t0 のSRV（ここから5個続く）
 
-	UINT mSrvHeapSlot = 0;// t0 のSRVの番号
+	//SRVヒープの1要素の大きさ
+	UINT mDescriptorSize = 0;
+
+	// t0 のSRVの番号
+	UINT mSrvHeapSlot = 0;
 	UINT mWidth = 0;
 	UINT mHeight = 0;
 
