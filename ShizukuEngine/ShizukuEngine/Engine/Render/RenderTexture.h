@@ -42,6 +42,10 @@ public:
 
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSceneSrvGpuHandle() const { return mSceneSrvGpuHandle; }
 
+	int GetWidth()const { return mWidth; }
+	int GetHeight()const { return mHeight; }
+	D3D12_CPU_DESCRIPTOR_HANDLE GetDsvHandle()const { return mDsvHandle; }
+
 private://プライベート関数
 
 	void CreateDepthStencilTextureResource(ID3D12Device* device, int32_t width, int32_t height);

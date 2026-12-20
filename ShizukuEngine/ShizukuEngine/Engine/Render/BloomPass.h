@@ -1,5 +1,5 @@
 #pragma once
-#include "ShadowMapBuffer.h"
+#include "BloomBuffer.h"
 #include "DirectX/VertexResource.h"
 #include "DirectX/PSO.h"
 #include "Allinclude/allVector.h"
@@ -25,12 +25,7 @@ public:
 
 	//修了
 	void End(ID3D12GraphicsCommandList* cmd);
-
-
-
-	void BindForMainPass(ID3D12GraphicsCommandList* cmd);
-
-	void SetShadowPipe(ID3D12GraphicsCommandList* cmd, bool isSkinned);
+	 
 
 private:
 
@@ -39,9 +34,14 @@ private:
 	ComPtr<ID3D12PipelineState> mBloomResultPipelineState;
 	ComPtr<ID3D12PipelineState> mScreenPipelineState;
 
+	std::unique_ptr<BloomBuffer>mBloomBuffer;
+	std::unique_ptr<RenderTexture>mRenderTexture;
+
 	//ポストエフェクト用のルートシグネチャ（t0～t4のテーブルだけ）
 	ComPtr<ID3D12RootSignature> mRootSignature;
 
 	HRESULT mHr = S_OK;
+	UINT mWidth = 0;
+	UINT mHeight = 0;
 };
 
