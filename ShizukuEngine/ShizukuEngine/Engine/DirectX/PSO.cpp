@@ -789,3 +789,154 @@ ComPtr<ID3D12PipelineState> CreateLinePipelineState(
 	assert(SUCCEEDED(hr));
 	return pso;
 }
+
+
+/*ポストエフェクト用のパイプとルートシグネチャの設定*/
+
+//ルートシグネチャの作成
+ComPtr<ID3D12RootSignature> CreatePostEffectRootSignature(
+	ID3D12Device* device,
+	HRESULT& hr
+) {
+
+	//ディスクフラグの設定
+	D3D12_ROOT_SIGNATURE_DESC desc{};
+	desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+
+
+	//パラメータ設定
+	D3D12_DESCRIPTOR_RANGE params[5] = {};
+	params[0].BaseShaderRegister = 0;// t0 kScene
+	params[0].NumDescriptors = 1;
+	params[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	params[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	params[1].BaseShaderRegister = 1;// t1 kNormal
+	params[1].NumDescriptors = 1;
+	params[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	params[1].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	params[2].BaseShaderRegister = 2; // t2 kHighLum
+	params[2].NumDescriptors = 1;
+	params[2].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	params[2].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	params[3].BaseShaderRegister = 3; // t3 kHighLumShrink
+	params[3].NumDescriptors = 1;
+	params[3].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	params[3].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	params[4].BaseShaderRegister = 4; // t4 kBloomResult
+	params[4].NumDescriptors = 1;
+	params[4].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	params[4].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+
+	D3D12_ROOT_PARAMETER tableParam[5] = {};
+	tableParam[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+	tableParam[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//ピクセルシェーダーを見る
+	tableParam[0].DescriptorTable.pDescriptorRanges = params;//paramsを入れる
+	tableParam[0].DescriptorTable.NumDescriptorRanges = 5;//範囲が５このため５を設定
+
+
+	//Samplerの設定
+	D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
+	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;//バイリニアフィルタ
+	staticSamplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;//端の色を伸ばす
+	staticSamplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+	staticSamplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+	staticSamplers[0].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;//比較しない
+	staticSamplers[0].MaxLOD = D3D12_FLOAT32_MAX;//最大LOD
+	staticSamplers[0].ShaderRegister = 0;//register(s0)に対応
+	staticSamplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//ピクセルシェーダーで使用
+
+
+
+	desc.pParameters = tableParam;
+	desc.NumParameters = 1;
+	desc.pStaticSamplers = staticSamplers;
+	desc.NumStaticSamplers = _countof(staticSamplers);
+
+	ID3DBlob* sigBlob = nullptr;
+	ID3DBlob* errBlob = nullptr;
+	hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
+	if (FAILED(hr)) {
+		Log(logStream, reinterpret_cast<char*>(errBlob->GetBufferPointer()));
+		assert(false);
+	}
+
+	ComPtr<ID3D12RootSignature> rootSig;
+	hr = device->CreateRootSignature(0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(), IID_PPV_ARGS(rootSig.GetAddressOf()));
+	assert(SUCCEEDED(hr));
+	return rootSig;
+
+}
+
+
+//PSO作成
+ComPtr<ID3D12PipelineState> CreatePostEffectPipelineState(
+	ID3D12Device* device,
+	ComPtr<ID3D12RootSignature>& rootSignature,
+	HRESULT& hr,
+	PostEffectPipelineType tyoe,
+	DXGI_FORMAT format
+) {
+	IDxcUtils* dxcUtils = nullptr;
+	IDxcCompiler3* dxcCompiler = nullptr;
+	IDxcIncludeHandler* includeHandler = nullptr;
+	DxcCompilerInclude(hr, dxcUtils, dxcCompiler, includeHandler);
+
+	//シェーダー読み込み
+	IDxcBlob* vertexBlob = CompileShader(L"shaders/Line/Line.VS.hlsl", L"vs_6_0", dxcUtils, dxcCompiler, includeHandler);
+	IDxcBlob* pixelBlob = CompileShader(L"shaders/Line/Line.PS.hlsl", L"ps_6_0", dxcUtils, dxcCompiler, includeHandler);
+
+	//ルートシグネチャを設定
+	rootSignature = CreateLineRootSignature(device, hr);
+
+
+	D3D12_INPUT_ELEMENT_DESC inputElements[2] = {};
+	inputElements[0].SemanticName = "POSITION";
+	inputElements[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	inputElements[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	inputElements[1].SemanticName = "COLOR";
+	inputElements[1].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	inputElements[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	D3D12_INPUT_LAYOUT_DESC inputLayout{};
+	inputLayout.pInputElementDescs = inputElements;
+	inputLayout.NumElements = 2;
+
+	D3D12_BLEND_DESC blend{};
+	blend.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+
+	D3D12_RASTERIZER_DESC raster{};
+	raster.CullMode = D3D12_CULL_MODE_NONE;
+	raster.FillMode = D3D12_FILL_MODE_SOLID;
+	raster.FrontCounterClockwise = FALSE;
+
+	D3D12_DEPTH_STENCIL_DESC depth{};
+	depth.DepthEnable = TRUE;
+	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+	depth.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc{};
+	psoDesc.pRootSignature = rootSignature.Get();
+	psoDesc.InputLayout = inputLayout;
+	psoDesc.VS = { vertexBlob->GetBufferPointer(), vertexBlob->GetBufferSize() };
+	psoDesc.PS = { pixelBlob->GetBufferPointer(), pixelBlob->GetBufferSize() };
+	psoDesc.BlendState = blend;
+	psoDesc.RasterizerState = raster;
+	psoDesc.DepthStencilState = depth;
+	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	psoDesc.NumRenderTargets = 1;
+	psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
+	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
+	psoDesc.SampleDesc.Count = 1;
+	psoDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
+
+	ComPtr<ID3D12PipelineState> pso;
+	hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(pso.GetAddressOf()));
+	assert(SUCCEEDED(hr));
+	return pso;
+}

@@ -15,6 +15,12 @@ enum class PipelineType {
     kOutlineParticle,
 };
 
+enum class PostEffectPipelineType {
+    kBlurShrink,
+    kBloomResult,
+    kScreen,
+};
+
 enum BlendMode {
 
     //ブレンドなし
@@ -72,6 +78,7 @@ ComPtr<ID3D12PipelineState> CreateOutlinePipelineState(
     HRESULT& hr, PipelineType type
 );
 
+//専用のパイプとルートシグネチャの設定
 ComPtr<ID3D12RootSignature> CreateLineRootSignature(
     ID3D12Device* device,
     HRESULT& hr
@@ -82,6 +89,22 @@ ComPtr<ID3D12PipelineState> CreateLinePipelineState(
     ComPtr<ID3D12RootSignature>& rootSignature,
     HRESULT& hr
 );
+
+//ポストエフェクト用のパイプとルートシグネチャの設定
+
+ComPtr<ID3D12RootSignature> CreatePostEffectRootSignature(
+    ID3D12Device* device,
+    HRESULT& hr
+);
+
+ComPtr<ID3D12PipelineState> CreatePostEffectPipelineState(
+    ID3D12Device* device,
+    ComPtr<ID3D12RootSignature>& rootSignature,
+    HRESULT& hr,
+    PostEffectPipelineType tyoe,
+    DXGI_FORMAT format
+);
+
 
 D3D12_BLEND_DESC CreateBlendState(BlendMode blendMode);
 D3D12_RASTERIZER_DESC CreateRasterizerState(PipelineType type,bool solidMode);
