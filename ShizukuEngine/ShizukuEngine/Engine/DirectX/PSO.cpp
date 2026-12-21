@@ -878,29 +878,41 @@ ComPtr<ID3D12PipelineState> CreatePostEffectPipelineState(
 	ID3D12Device* device,
 	ComPtr<ID3D12RootSignature>& rootSignature,
 	HRESULT& hr,
-	PostEffectPipelineType tyoe,
+	PostEffectPipelineType type,
 	DXGI_FORMAT format
 ) {
+	IDxcBlob* pixelBlob =nullptr;
 	IDxcUtils* dxcUtils = nullptr;
 	IDxcCompiler3* dxcCompiler = nullptr;
 	IDxcIncludeHandler* includeHandler = nullptr;
 	DxcCompilerInclude(hr, dxcUtils, dxcCompiler, includeHandler);
 
 	//シェーダー読み込み
-	IDxcBlob* vertexBlob = CompileShader(L"shaders/Line/Line.VS.hlsl", L"vs_6_0", dxcUtils, dxcCompiler, includeHandler);
-	IDxcBlob* pixelBlob = CompileShader(L"shaders/Line/Line.PS.hlsl", L"ps_6_0", dxcUtils, dxcCompiler, includeHandler);
+	IDxcBlob* vertexBlob = CompileShader(L"shaders/Bloom/PostEffect.VS.hlsl", L"vs_6_0", dxcUtils, dxcCompiler, includeHandler);
 
-	//ルートシグネチャを設定
-	rootSignature = CreateLineRootSignature(device, hr);
-
+	switch (type)
+	{
+	case PostEffectPipelineType::kBlurShrink:
+		pixelBlob= CompileShader(L"shaders/Bloom/BlurShrink.PS.hlsl", L"ps_6_0", dxcUtils, dxcCompiler, includeHandler);
+		break;
+	case PostEffectPipelineType::kBloomResult:
+		pixelBlob = CompileShader(L"shaders/Bloom/BloomResult.PS.hlsl", L"ps_6_0", dxcUtils, dxcCompiler, includeHandler);
+		break;
+	case PostEffectPipelineType::kScreen:
+		pixelBlob = CompileShader(L"shaders/Bloom/Screen.PS.hlsl", L"ps_6_0", dxcUtils, dxcCompiler, includeHandler);
+		break;
+	default:
+		pixelBlob = nullptr;
+		break;
+	}
 
 	D3D12_INPUT_ELEMENT_DESC inputElements[2] = {};
 	inputElements[0].SemanticName = "POSITION";
-	inputElements[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	inputElements[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
 	inputElements[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
 
-	inputElements[1].SemanticName = "COLOR";
-	inputElements[1].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	inputElements[1].SemanticName = "TEXCOORD";
+	inputElements[1].Format = DXGI_FORMAT_R32G32_FLOAT;
 	inputElements[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
 
 	D3D12_INPUT_LAYOUT_DESC inputLayout{};
@@ -916,8 +928,8 @@ ComPtr<ID3D12PipelineState> CreatePostEffectPipelineState(
 	raster.FrontCounterClockwise = FALSE;
 
 	D3D12_DEPTH_STENCIL_DESC depth{};
-	depth.DepthEnable = TRUE;
-	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+	depth.DepthEnable = FALSE;
+	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 	depth.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
 
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc{};
@@ -928,10 +940,17 @@ ComPtr<ID3D12PipelineState> CreatePostEffectPipelineState(
 	psoDesc.BlendState = blend;
 	psoDesc.RasterizerState = raster;
 	psoDesc.DepthStencilState = depth;
-	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+
+	if (type == PostEffectPipelineType::kScreen) {
+		psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	}
+	else {
+		psoDesc.DSVFormat = DXGI_FORMAT_UNKNOWN;
+	}
+
 	psoDesc.NumRenderTargets = 1;
-	psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
-	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
+	psoDesc.RTVFormats[0] = format;
+	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	psoDesc.SampleDesc.Count = 1;
 	psoDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
 

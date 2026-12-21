@@ -114,7 +114,8 @@ void BloomPass::DrawBloom(ID3D12GraphicsCommandList* cmd) {
 	}
 
 	//ブルームの結果を各段を足して一枚にまとめる
-	mBloomBuffer->TransitionToSrv(cmd, BloomBuffer::kHighLum);
+	mBloomBuffer->TransitionToSrv(cmd, BloomBuffer::kHighLumShrink);
+	mBloomBuffer->TransitionToRenderTarget(cmd, BloomBuffer::kBloomResult);
 
 	D3D12_CPU_DESCRIPTOR_HANDLE resultRtv = mBloomBuffer->GetRtvCpuHandle(BloomBuffer::kBloomResult);
 	cmd->OMSetRenderTargets(1, &resultRtv, false, nullptr);
