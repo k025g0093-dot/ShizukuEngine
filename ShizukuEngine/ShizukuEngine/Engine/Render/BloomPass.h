@@ -26,16 +26,29 @@ public:
 	//修了
 	void End(ID3D12GraphicsCommandList* cmd);
 	 
+	void DrawBloom(ID3D12GraphicsCommandList* cmd);
+
 
 private:
+
+	struct BloomVertex
+	{
+		Vector3 position;
+		Vector2 uv;
+	};
 
 	//ポストエフェクト用のパイプ設定（縮小ぼかし・ブルーム結果・最終合成）
 	ComPtr<ID3D12PipelineState> mBlurShrinkPipelineState;
 	ComPtr<ID3D12PipelineState> mBloomResultPipelineState;
 	ComPtr<ID3D12PipelineState> mScreenPipelineState;
 
+	D3D12_VERTEX_BUFFER_VIEW mVertexBufferView{};
+	ComPtr<ID3D12Resource> mPVertexResource;
+
+	BloomVertex vertexDatal;
+
 	std::unique_ptr<BloomBuffer>mBloomBuffer;
-	std::unique_ptr<RenderTexture>mRenderTexture;
+	RenderTexture*mRenderTexture;
 
 	//ポストエフェクト用のルートシグネチャ（t0～t4のテーブルだけ）
 	ComPtr<ID3D12RootSignature> mRootSignature;

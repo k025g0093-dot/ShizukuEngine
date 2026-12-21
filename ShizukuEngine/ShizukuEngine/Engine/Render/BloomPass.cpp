@@ -8,12 +8,18 @@ bool BloomPass::Initialize(
 	RenderTexture* renderTexture
 ) {
 
-	mRenderTexture = std::make_unique<RenderTexture>();
+	const UINT bufferSize = sizeof(BloomVertex) * 4;
+	mPVertexResource = CreateBufferResource(device, bufferSize);
+	mPVertexResource->Map(0, nullptr, reinterpret_cast<void**>(&vertexDatal));
+
+	mVertexBufferView.BufferLocation = mPVertexResource->GetGPUVirtualAddress();
+	mVertexBufferView.StrideInBytes = sizeof(BloomVertex);
+	mVertexBufferView.SizeInBytes = bufferSize;
+	
+	mRenderTexture=renderTexture;
 
 	mWidth = mRenderTexture->GetWidth();
-	assert(mWidth >= 0);
 	mHeight = mRenderTexture->GetHeight();
-	assert(mHeight >= 0);
 
 	//ブルームバッファを作成する
 	mBloomBuffer = std::make_unique<BloomBuffer>();
@@ -73,5 +79,31 @@ void BloomPass::End(ID3D12GraphicsCommandList* cmd) {
 	mBloomBuffer->TransitionToSrv(cmd, BloomBuffer::kHighLum);
 
 }
+
+void BloomPass::DrawBloom(ID3D12GraphicsCommandList* cmd) {
+
+	cmd->SetGraphicsRootSignature(mRootSignature.Get());
+
+	mBloomBuffer->Bind(cmd, 0);
+
+	//VPの設定を行う：RenderTextureの幅高さを使う
+	D3D12_VIEWPORT bloomVP{};
+	bloomVP.Width = mWidth;
+	bloomVP.Height = mHeight;
+	bloomVP.MaxDepth = 1.0f;
+	cmd->RSSetViewports(1, &bloomVP);
+
+	//レクとを作成：RenderTextureの幅高さを使う
+	D3D12_RECT bloomRect{};
+	bloomRect.right = mWidth;
+	bloomRect.bottom = mHeight;
+	cmd->RSSetScissorRects(1, &bloomRect);
+
+	cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+	cmd->IASetVertexBuffers(0, 1, &mVertexBufferView);
+
+
+}
+
 
 
