@@ -3,25 +3,29 @@
 float4 GetBoxFilterAverage(Texture2D tex, SamplerState smp, float2 uv, float dx, float dy)
 {
     
-    float2 uvSize = (ddx(uv.x), ddy(uv.y));
+    float2 uvSize = float2(ddx(uv.x), ddy(uv.y));
+    
+    float2 corner = uv - (uvSize * 0.5f);
+    float2 start = corner + float2(dx,dy);
+    
     float scaleX = ddx(uv.x) / dx;
     float scaleY = ddy(uv.y) / dy;
     
     float4 blurColor = float4(0, 0, 0, 0);
 
-    for (int i = 0; i < scaleY / 2;i++)
+    int countX = max(1, (int) (scaleX * 0.5f + 0.5f));
+    int countY = max(1, (int) (scaleY * 0.5f + 0.5f));
+    
+    for (int i = 0; i < countY / 2; i++)
     {
-        for (int j = 0; j < scaleX / 2; j++)
+        for (int j = 0; j < countX / 2; j++)
         {
-            uv.x += i * dx * 2;
-            uv.y += i * dy * 2;
-            
-            float2 sampleUV = uv;
+            float2 sampleUV = start + float2(j*dx*2,i*dy*2);
             blurColor += tex.SampleLevel(smp, sampleUV, 0);
-            blurColor /= i * j * 2;
+           
         }
     }
-    
+    blurColor /= (float) (countX * countY);
     return blurColor;
 }
 
