@@ -468,7 +468,7 @@ ComPtr<ID3D12PipelineState> CreatePipelineStateDesc(
 	graphicsPipelineStateDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
 	// レンダーターゲットの設定
-	graphicsPipelineStateDesc.NumRenderTargets = 1;
+	graphicsPipelineStateDesc.NumRenderTargets = 3;
 	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
 	// プリミティブトポロジーの設定（STRIPも三角形の仲間なのでTRIANGLEのまま）
