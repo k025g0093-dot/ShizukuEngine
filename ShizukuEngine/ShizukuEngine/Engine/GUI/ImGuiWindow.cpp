@@ -466,3 +466,17 @@ void ImGuiParticleEmitter::Update(
 }
 
 #endif // DEBUG
+
+//ギズモの仮実装。まだまだいらないものとか将来的に自由にアイテムを選択できるようにしたりしていきたい
+void ImGuiZmoWindow::update() {
+#ifdef USE_IMGUI
+	EntityManager* entity = new EntityManager();
+	auto& objects = entity->GetEntities();
+	if (objects.empty()) return; // オブジェクトがなければ何もしない
+
+	// キー入力による切り替え判定だけを行う
+	if (ImGui::IsKeyPressed(ImGuiKey_T)) mCurrentGizmoOperation = ImGuizmo::TRANSLATE;
+	if (ImGui::IsKeyPressed(ImGuiKey_R)) mCurrentGizmoOperation = ImGuizmo::ROTATE;
+	if (ImGui::IsKeyPressed(ImGuiKey_S)) mCurrentGizmoOperation = ImGuizmo::SCALE;
+#endif
+}
