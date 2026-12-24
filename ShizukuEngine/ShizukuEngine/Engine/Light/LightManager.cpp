@@ -6,7 +6,10 @@ LightManager::LightManager() {}
 LightManager::~LightManager() {}
 
 //ライトの初期化を行います
-void LightManager::Initialize(ComPtr<ID3D12Device> device) {
+void LightManager::Initialize(
+	ComPtr<ID3D12Device> device,
+	const std::string& sceneName
+) {
 	mDevice = device.Get();
 
 	//ディレクショナルライトの初期化
@@ -29,7 +32,7 @@ void LightManager::Initialize(ComPtr<ID3D12Device> device) {
 	srvDesc.Buffer.NumElements = maxLight;
 	srvDesc.Buffer.StructureByteStride = sizeof(LightData);
 
-	LoadLightsFromFile();
+	LoadLightsFromFile(sceneName);
 
 	Upload();
 }
@@ -128,8 +131,10 @@ void LightManager::RemoveLight(int index) {
 	Upload();
 }
 
-void LightManager::LoadLightsFromFile() {
-	std::ifstream file("resources/sceneData/lightsData.json");
+void LightManager::LoadLightsFromFile(const std::string& sceneName) {
+
+	std::ifstream file("resources/sceneData/" + sceneName + "lightsData.json");
+
 	if (file.is_open()) {
 	
 		json Data = json::parse(file, nullptr, false);
@@ -150,7 +155,7 @@ void LightManager::LoadLightsFromFile() {
 	
 	}
 }
-void LightManager::SaveLightsToFile() {
+void LightManager::SaveLightsToFile(const std::string& sceneName) {
 
 	json data;
 	data["lights"] = json::array();
@@ -171,6 +176,6 @@ void LightManager::SaveLightsToFile() {
 
 		data["lights"].push_back(lightData);
 	}
-	std::ofstream file("resources/sceneData/lightsData.json");
+	std::ofstream file("resources/sceneData/" + sceneName + "lightsData.json");
 	file << data.dump(4);
 }

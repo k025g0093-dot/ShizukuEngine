@@ -127,7 +127,8 @@ void ImGuiLightManagerWindow::update(LightManager* lm) {
 		if (ImGui::BeginMenuBar()) {
 			if (ImGui::BeginMenu("ライトファイル")) {
 				if (ImGui::MenuItem("現在のライトの値を保存")) {
-					lm->SaveLightsToFile();
+					
+					lm->SaveLightsToFile(lm->GetSceneName());
 				}
 				ImGui::EndMenu();
 			}

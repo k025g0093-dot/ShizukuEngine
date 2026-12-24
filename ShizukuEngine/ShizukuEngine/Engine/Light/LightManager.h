@@ -29,7 +29,10 @@ public:
 
     static const int maxLight = 100;
 
-    void Initialize(ComPtr<ID3D12Device> device);
+    void Initialize(
+        ComPtr<ID3D12Device> device,
+        const std::string& sceneName
+        );
 
     void SetLight(int index, const LightData& light);
     const LightData& GetLight(int index) const { return mLights[index]; }
@@ -48,11 +51,17 @@ public:
     void RemoveLight(int index);
     bool IsLightActive(int index){return mLightActive[index];}
 
-    void SaveLightsToFile();
+    void SaveLightsToFile(const std::string& sceneName);
+
+    void SetSceneName(const std::string& sceneName) {
+        mSceneName = sceneName;
+    }
+
+    const std::string GetSceneName()const { return mSceneName; }
 
 private://プライベート関数
     void Upload();
-    void LoadLightsFromFile();
+    void LoadLightsFromFile(const std::string& sceneName);
 
 private://メンバ変数
 
@@ -65,4 +74,5 @@ private://メンバ変数
     bool mLightActive[maxLight] = { true };
     int mActiveLightCount = 0;
     int mSelectedLightIndex = -1;
+    std::string& mSceneName;
 };
