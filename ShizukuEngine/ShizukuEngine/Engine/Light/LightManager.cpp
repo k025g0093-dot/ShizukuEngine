@@ -2,13 +2,11 @@
 #include "DirectX/VertexResource.h"
 #include "Core/LogSistem.h"
 
-LightManager::LightManager() {}
 LightManager::~LightManager() {}
 
 //ライトの初期化を行います
 void LightManager::Initialize(
-	ComPtr<ID3D12Device> device,
-	const std::string& sceneName
+	ComPtr<ID3D12Device> device
 ) {
 	mDevice = device.Get();
 
@@ -31,8 +29,6 @@ void LightManager::Initialize(
 	srvDesc.Buffer.FirstElement = 0;
 	srvDesc.Buffer.NumElements = maxLight;
 	srvDesc.Buffer.StructureByteStride = sizeof(LightData);
-
-	LoadLightsFromFile(sceneName);
 
 	Upload();
 }
@@ -176,6 +172,6 @@ void LightManager::SaveLightsToFile(const std::string& sceneName) {
 
 		data["lights"].push_back(lightData);
 	}
-	std::ofstream file("resources/sceneData/" + sceneName + "lightsData.json");
+	std::ofstream file("resources/sceneData/" + sceneName + "_lightsData.json");
 	file << data.dump(4);
 }

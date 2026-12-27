@@ -360,6 +360,10 @@ public:
 	//-----------------------------------ランダム関数などの便利関数-----------------------------------//
 	float RandomFloat(float min, float max);
 
+	//シーンごとのライトを呼び出す関数
+	void LoadSceneLight(const std::string sceneName);
+
+
 private://ヘルパー関数など内部関数がメイン
 
 	//ヘルパー関数

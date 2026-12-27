@@ -1111,3 +1111,10 @@ float ShizukuEngine::RandomFloat(float min, float max)
 }
 
 #pragma endregion 
+
+
+void ShizukuEngine::LoadSceneLight(const std::string sceneName) {
+	//シーンのライトを呼び出す
+	mLightManager.LoadLightsFromFile(sceneName);
+}
+

@@ -9,70 +9,70 @@ using json = nlohmann::json;
 using Microsoft::WRL::ComPtr;
 
 struct LightData {
-    Vector3 direction;//向き
-    Vector3 position;//ライトの位置
-    Vector4 color;//ライトの色
-    int type;//ライトのタイプ
-    float intensity;//光度
-    float distance;//ライトの届く距離
-    float decay;//ライトの減衰率
-    float cosAngle;//スポットライトの角度（余弦）
+	Vector3 direction;//向き
+	Vector3 position;//ライトの位置
+	Vector4 color;//ライトの色
+	int type;//ライトのタイプ
+	float intensity;//光度
+	float distance;//ライトの届く距離
+	float decay;//ライトの減衰率
+	float cosAngle;//スポットライトの角度（余弦）
 	float cosFalloff;//スポットライトの減衰角度（余弦）
 };
 
 class LightManager {
 public:
 
-    LightManager();
-    ~LightManager();
+	~LightManager();
 
 
-    static const int maxLight = 100;
+	static const int maxLight = 100;
 
-    void Initialize(
-        ComPtr<ID3D12Device> device,
-        const std::string& sceneName
-        );
+	void Initialize(
+		ComPtr<ID3D12Device> device
+	);
 
-    void SetLight(int index, const LightData& light);
-    const LightData& GetLight(int index) const { return mLights[index]; }
-    int GetActiveLightCount() const { return mActiveLightCount; }
+	void SetLight(int index, const LightData& light);
+	const LightData& GetLight(int index) const { return mLights[index]; }
+	int GetActiveLightCount() const { return mActiveLightCount; }
 
-    void Bind(ID3D12GraphicsCommandList* cmdList);
+	void Bind(ID3D12GraphicsCommandList* cmdList);
 
-    void SetSelectedLight(int index) { mSelectedLightIndex = index; }
-    int GetSelectedLight() const { return mSelectedLightIndex; }
+	void SetSelectedLight(int index) { mSelectedLightIndex = index; }
+	int GetSelectedLight() const { return mSelectedLightIndex; }
 
-    int AddPointLight();
-    int AddSpotLight();
+	int AddPointLight();
+	int AddSpotLight();
 
-    int AllocateLightSlot();
+	int AllocateLightSlot();
 
-    void RemoveLight(int index);
-    bool IsLightActive(int index){return mLightActive[index];}
+	void RemoveLight(int index);
+	bool IsLightActive(int index) { return mLightActive[index]; }
 
-    void SaveLightsToFile(const std::string& sceneName);
+	void SaveLightsToFile(const std::string& sceneName);
 
-    void SetSceneName(const std::string& sceneName) {
-        mSceneName = sceneName;
-    }
+	void SetSceneName(const std::string& sceneName) {
+		mSceneName = sceneName;
+	}
 
-    const std::string GetSceneName()const { return mSceneName; }
+	const std::string GetSceneName()const { return mSceneName; }
+
+	//今のシーンのライトを呼び出す関数
+	void LoadLightsFromFile(const std::string& sceneName);
 
 private://プライベート関数
-    void Upload();
-    void LoadLightsFromFile(const std::string& sceneName);
+	void Upload();
 
 private://メンバ変数
 
 
-    ID3D12Device* mDevice = nullptr;
+	ID3D12Device* mDevice = nullptr;
 
-    ComPtr<ID3D12Resource> mLightBuffer;
+	ComPtr<ID3D12Resource> mLightBuffer;
 
-    LightData mLights[maxLight] = {};
-    bool mLightActive[maxLight] = { true };
-    int mActiveLightCount = 0;
-    int mSelectedLightIndex = -1;
-    std::string& mSceneName;
+	LightData mLights[maxLight] = {};
+	bool mLightActive[maxLight] = { true };
+	int mActiveLightCount = 0;
+	int mSelectedLightIndex = -1;
+	std::string mSceneName;
 };
