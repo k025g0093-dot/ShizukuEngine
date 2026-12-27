@@ -136,7 +136,7 @@ void ImGuiLightManagerWindow::update(LightManager* lm) {
 		}
 
 		//現在のシーンのなまえを持つ
-		ImGui::Text("現在のシーン:%s",lm->GetSceneName().c_str());
+		ImGui::Text("現在のシーン: %s", lm->GetSceneName().c_str());
 
 		// --- グローバルライト（常に1個だけ、固定） ---
 		if (ImGui::CollapsingHeader("グローバルライト")) {
