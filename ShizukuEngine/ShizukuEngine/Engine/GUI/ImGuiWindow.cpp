@@ -127,13 +127,16 @@ void ImGuiLightManagerWindow::update(LightManager* lm) {
 		if (ImGui::BeginMenuBar()) {
 			if (ImGui::BeginMenu("ライトファイル")) {
 				if (ImGui::MenuItem("現在のライトの値を保存")) {
-					lm->SaveLightsToFile();
+					
+					lm->SaveLightsToFile(lm->GetSceneName());
 				}
 				ImGui::EndMenu();
 			}
 			ImGui::EndMenuBar();
 		}
 
+		//現在のシーンのなまえを持つ
+		ImGui::Text("現在のシーン: %s", lm->GetSceneName().c_str());
 
 		// --- グローバルライト（常に1個だけ、固定） ---
 		if (ImGui::CollapsingHeader("グローバルライト")) {
@@ -466,3 +469,17 @@ void ImGuiParticleEmitter::Update(
 }
 
 #endif // DEBUG
+
+//ギズモの仮実装。まだまだいらないものとか将来的に自由にアイテムを選択できるようにしたりしていきたい
+void ImGuiZmoWindow::update() {
+#ifdef USE_IMGUI
+	EntityManager* entity = new EntityManager();
+	auto& objects = entity->GetEntities();
+	if (objects.empty()) return; // オブジェクトがなければ何もしない
+
+	// キー入力による切り替え判定だけを行う
+	if (ImGui::IsKeyPressed(ImGuiKey_T)) mCurrentGizmoOperation = ImGuizmo::TRANSLATE;
+	if (ImGui::IsKeyPressed(ImGuiKey_R)) mCurrentGizmoOperation = ImGuizmo::ROTATE;
+	if (ImGui::IsKeyPressed(ImGuiKey_S)) mCurrentGizmoOperation = ImGuizmo::SCALE;
+#endif
+}

@@ -11,7 +11,7 @@ OutLinePixelShader main(VertexShaderOutput input)
     OutLinePixelShader outline;
 
     // アウトラインの色
-    outline.color = float4(1.0f, 1.0f, 1.0f, 1.0f);
+    outline.color = float4(1.0f, 0.0f, 0.0f, 1.0f);
 
     return outline;
 }

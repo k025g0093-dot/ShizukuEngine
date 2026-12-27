@@ -2,11 +2,12 @@
 #include "DirectX/VertexResource.h"
 #include "Core/LogSistem.h"
 
-LightManager::LightManager() {}
 LightManager::~LightManager() {}
 
 //ライトの初期化を行います
-void LightManager::Initialize(ComPtr<ID3D12Device> device) {
+void LightManager::Initialize(
+	ComPtr<ID3D12Device> device
+) {
 	mDevice = device.Get();
 
 	//ディレクショナルライトの初期化
@@ -28,8 +29,6 @@ void LightManager::Initialize(ComPtr<ID3D12Device> device) {
 	srvDesc.Buffer.FirstElement = 0;
 	srvDesc.Buffer.NumElements = maxLight;
 	srvDesc.Buffer.StructureByteStride = sizeof(LightData);
-
-	LoadLightsFromFile();
 
 	Upload();
 }
@@ -128,13 +127,34 @@ void LightManager::RemoveLight(int index) {
 	Upload();
 }
 
-void LightManager::LoadLightsFromFile() {
-	std::ifstream file("resources/sceneData/lightsData.json");
+void LightManager::LoadLightsFromFile(const std::string& sceneName) {
+
+	mSceneName = sceneName;
+
+	for (int i = 0; i < maxLight; i++) {
+		mLights[i] = LightData{};
+		mLightActive[i] = false;
+	}
+	mLights[0].color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	mLights[0].type = 0;
+	mLights[0].direction = { 0.0f, -1.0f, 0.0f };
+	mLights[0].intensity = 1.0f;
+	mLightActive[0] = true;
+	mActiveLightCount = 1;
+	mSelectedLightIndex = -1;
+
+	std::ifstream file("resources/sceneData/" + sceneName + "_lightsData.json");
+
 	if (file.is_open()) {
-	
+
 		json Data = json::parse(file, nullptr, false);
-		for (int i = 0; i < Data["lights"].size(); i++) {
-		
+		//壊れたファイルや lights が無いときは、平行光源1つのままにする
+		if (Data.is_discarded() || !Data.contains("lights") || !Data["lights"].is_array()) {
+			Upload();
+			return;
+		}
+		for (int i = 0; i < (int)Data["lights"].size() && i < maxLight; i++) {
+
 			mLights[i].direction = { Data["lights"][i]["direction"][0], Data["lights"][i]["direction"][1], Data["lights"][i]["direction"][2] };
 			mLights[i].position = { Data["lights"][i]["position"][0], Data["lights"][i]["position"][1], Data["lights"][i]["position"][2] };
 			mLights[i].color = { Data["lights"][i]["color"][0], Data["lights"][i]["color"][1], Data["lights"][i]["color"][2], Data["lights"][i]["color"][3] };
@@ -147,10 +167,14 @@ void LightManager::LoadLightsFromFile() {
 			mLightActive[i] = true;
 			mActiveLightCount = 1 + i;
 		}
-	
+
 	}
+
+	Upload();
 }
-void LightManager::SaveLightsToFile() {
+
+
+void LightManager::SaveLightsToFile(const std::string& sceneName) {
 
 	json data;
 	data["lights"] = json::array();
@@ -171,6 +195,6 @@ void LightManager::SaveLightsToFile() {
 
 		data["lights"].push_back(lightData);
 	}
-	std::ofstream file("resources/sceneData/lightsData.json");
+	std::ofstream file("resources/sceneData/" + sceneName + "_lightsData.json");
 	file << data.dump(4);
 }

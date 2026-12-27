@@ -61,6 +61,9 @@ void RenderRequests::InitRender(
 	mLinePipelineState = CreateLinePipelineState(mDevice, mLineRootSignature, hr);
 	mLine = std::make_unique<Line>();/*Lineの宣言*/
 	mLine->Initialize(mDevice);
+	
+	//ブルームのパス初期化
+	mBloomPass.Initialize(mDevice, mTextureManager, mRenderTexture);
 
 }
 
@@ -76,19 +79,7 @@ void RenderRequests::RenderAllRequests(
 	Matrix4x4 billBoard
 
 ) {
-
-	//レンダーをシーンに切り替える
-
-#ifdef USE_IMGUI
-	mRenderTexture->TransitionToRenderTarget(commandList.Get());
-
-	mRenderTexture->SetSceneRenderTarget(
-		commandList.Get());
-
-	mRenderTexture->ClearSceneRenderTarget(
-		commandList.Get());
-
-#endif//USE_IMGUI
+	mBloomPass.Begin(commandList.Get());
 	// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 	// 3Dリクエストと2Dリクエストを分離
 	// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -128,6 +119,20 @@ void RenderRequests::RenderAllRequests(
 	commandList->SetGraphicsRootSignature(mLineRootSignature.Get());
 	commandList->SetPipelineState(mLinePipelineState.Get());
 	mLine->Draw(commandList.Get(), mViewProjectionMatrix);
+
+	mBloomPass.End(commandList.Get());
+	mBloomPass.DrawBloom(commandList.Get());
+
+	//レンダーをシーンに切り替える
+#ifdef USE_IMGUI
+	mRenderTexture->TransitionToRenderTarget(commandList.Get());
+	mRenderTexture->SetSceneRenderTarget(
+		commandList.Get());
+	mRenderTexture->ClearSceneRenderTarget(
+		commandList.Get());
+#endif//USE_IMGUI
+
+	mBloomPass.DrawScreen(commandList.Get());
 
 	//描画関数の呼び出し
 	if (!request2D.empty()) {//から出ない場合は実行をする
@@ -260,12 +265,8 @@ void RenderRequests::Render3DTarget(
 	mShadowPass.End(commandList.Get());
 
 
-#ifdef USE_IMGUI
-	mRenderTexture->SetSceneRenderTarget(
-		commandList.Get());
-#else
-	mDX12Context->SetMainRenderTarget();
-#endif//USE_IMGUI
+	mBloomPass.SetSceneTargets(commandList.Get());
+
 
 	//ルートシグネチャの設定
 	commandList->SetGraphicsRootSignature(rootSignature.Get());

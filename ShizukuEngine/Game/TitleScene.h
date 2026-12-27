@@ -25,8 +25,6 @@ private:
 
 	//素材（モデルど）int型で指定
 
-
-
 	//ゲームの状態
 	bool isFinished = false;
 

@@ -270,6 +270,15 @@
     <ClCompile Include="Game\IScene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Game\CutIn\CutIn.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="ShizukuEngine\Engine\Render\BloomPass.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="ShizukuEngine\Engine\Render\BloomBuffer.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h">
@@ -485,6 +494,18 @@
     <ClInclude Include="Game\SceneManger.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="ShizukuEngine\Engine\Math\ease.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\CutIn\CutIn.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="ShizukuEngine\Engine\Render\BloomPass.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="ShizukuEngine\Engine\Render\BloomBuffer.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\Light.hlsli">
@@ -495,6 +516,7 @@
     </None>
     <None Include="shaders\Particle.hlsli" />
     <None Include=".editorconfig" />
+    <None Include="shaders\PostEffect.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="ShizukuEngine.rc">
@@ -502,31 +524,36 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="shaders\Line.PS.hlsl">
+    <FxCompile Include="shaders\Line\Line.PS.hlsl">
       <Filter>hlsl</Filter>
     </FxCompile>
-    <FxCompile Include="shaders\Line.VS.hlsl">
+    <FxCompile Include="shaders\Line\Line.VS.hlsl">
       <Filter>hlsl</Filter>
     </FxCompile>
-    <FxCompile Include="shaders\Object3d.PS.hlsl">
+    <FxCompile Include="shaders\Object3D\Object3d.PS.hlsl">
       <Filter>hlsl</Filter>
     </FxCompile>
-    <FxCompile Include="shaders\Object3d.VS.hlsl">
+    <FxCompile Include="shaders\Object3D\Object3d.VS.hlsl">
       <Filter>hlsl</Filter>
     </FxCompile>
-    <FxCompile Include="shaders\shadow.VS.hlsl">
+    <FxCompile Include="shaders\Object3D\shadow.VS.hlsl">
       <Filter>hlsl</Filter>
     </FxCompile>
-    <FxCompile Include="shaders\SkinnedObject3d.VS.hlsl" />
-    <FxCompile Include="shaders\Particle.VS.hlsl" />
-    <FxCompile Include="shaders\Particle.PS.hlsl" />
-    <FxCompile Include="shaders\InitializeParticle.CS.hlsl" />
-    <FxCompile Include="shaders\GPUParticle.VS.hlsl" />
-    <FxCompile Include="shaders\GPUParticle.PS.hlsl" />
-    <FxCompile Include="shaders\SkinnedShadow.VS.hlsl" />
-    <FxCompile Include="shaders\ObjectOutLine3d.VS.hlsl" />
-    <FxCompile Include="shaders\SkinnedObjectOutLine3d.VS.hlsl" />
-    <FxCompile Include="shaders\ParticleOutLine.VS.hlsl" />
-    <FxCompile Include="shaders\OutLine.PS.hlsl" />
+    <FxCompile Include="shaders\Object3D\SkinnedObject3d.VS.hlsl" />
+    <FxCompile Include="shaders\Particle\Particle.VS.hlsl" />
+    <FxCompile Include="shaders\Particle\Particle.PS.hlsl" />
+    <FxCompile Include="shaders\Particle\InitializeParticle.CS.hlsl" />
+    <FxCompile Include="shaders\Particle\GPUParticle.VS.hlsl" />
+    <FxCompile Include="shaders\Particle\GPUParticle.PS.hlsl" />
+    <FxCompile Include="shaders\Object3D\SkinnedShadow.VS.hlsl" />
+    <FxCompile Include="shaders\Object3D\ObjectOutLine3d.VS.hlsl" />
+    <FxCompile Include="shaders\Object3D\SkinnedObjectOutLine3d.VS.hlsl" />
+    <FxCompile Include="shaders\Particle\ParticleOutLine.VS.hlsl" />
+    <FxCompile Include="shaders\Object3D\OutLine.PS.hlsl" />
+    <FxCompile Include="shaders\ToneMappingShader.hlsl" />
+    <FxCompile Include="shaders\Bloom\BlurShrink.PS.hlsl" />
+    <FxCompile Include="shaders\Bloom\PostEffect.VS.hlsl" />
+    <FxCompile Include="shaders\Bloom\BloomResult.PS.hlsl" />
+    <FxCompile Include="shaders\Bloom\Screen.PS.hlsl" />
   </ItemGroup>
 </Project>

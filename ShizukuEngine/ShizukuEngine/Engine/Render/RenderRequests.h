@@ -6,6 +6,7 @@
 #include <algorithm> 
 #include<array>
 #include "ShadowPass.h"
+#include "BloomPass.h"
 #include "Model/SkinningConstants.h"
 
 //ドローリクエストの構造体
@@ -144,7 +145,8 @@ private://メンバ変数
 
 
 	InstanceData* mInstanceData = nullptr;
-	ShadowPass mShadowPass;
+	ShadowPass mShadowPass;//影パス
+	BloomPass mBloomPass;//ブルームのパス
 	std::unique_ptr<Line>mLine;
 
 	Matrix4x4 mViewProjectionMatrix{};

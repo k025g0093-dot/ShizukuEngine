@@ -52,6 +52,7 @@ public:
 			: mRuntimeEntities;
 	}
 
+	const std::vector<std::unique_ptr<Entity>>& GetEntities()const { return mEntities; }
 private://プライベート関数
 
 	Entity* CloneToRuntime(const Entity& entity);

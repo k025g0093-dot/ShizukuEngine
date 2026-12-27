@@ -15,9 +15,11 @@ public:
 
 	void Initialize(ShizukuEngine* engine);
 
-	void UpdateScene(float dt);
+	void UpdateScene();
 
 	void DrawModel();
+
+	bool IsGameEnd();
 
 private:
 	int sceneNo;
@@ -26,6 +28,6 @@ private:
 	ShizukuEngine* mEngine = nullptr;
 	int currentSceneNo;
 	int prevSceneNo;
-
+	bool isGameEnd = false;
 };
 
