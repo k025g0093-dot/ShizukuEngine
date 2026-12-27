@@ -10,7 +10,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 
 	//モデル読み込み
-	field = mEngine->LoadModel("resources/field/field.obj");
+	field = mEngine->LoadModel("resources/terrain/terrain.obj");//地面（field.obj は resources に無いので terrain を使う）
 	player = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
 	dancce = mEngine->LoadAnimation("resources/Flair/Flair.dae", player);
 	dancce = mEngine->CreateAnimator(dancce);
@@ -69,7 +69,7 @@ void GameScene::Draw() {
 
 	mFade->Draw();
 
-	mEngine->DrawModel(field, {}, {}, { 1,1,1 }, { 1,1,1,1 });
+	mEngine->DrawModel(field, {}, {}, { 2,2,2 }, { 1,1,1,1 });//地面
 
 	mPlayer.Draw(mEngine);
 
@@ -101,8 +101,12 @@ void GameScene::Run(float dt) {
 		AddAllyBullet(std::move(newBullet));//持ち主をリストに渡す
 	}
 
+	mEngine->GetCamera().SetCameraRot(
+		mFollowCamera.UpdateRotate(cmd.aim)
+	);
+
 	mEngine->GetCamera().SetCameraPos(
-		mFollowCamera.Update(mPlayer.GetPosition())
+		mFollowCamera.UpdatePos(mPlayer.GetPosition())
 	);
 
 

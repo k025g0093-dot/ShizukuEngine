@@ -129,13 +129,32 @@ void LightManager::RemoveLight(int index) {
 
 void LightManager::LoadLightsFromFile(const std::string& sceneName) {
 
-	std::ifstream file("resources/sceneData/" + sceneName + "lightsData.json");
+	mSceneName = sceneName;
+
+	for (int i = 0; i < maxLight; i++) {
+		mLights[i] = LightData{};
+		mLightActive[i] = false;
+	}
+	mLights[0].color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	mLights[0].type = 0;
+	mLights[0].direction = { 0.0f, -1.0f, 0.0f };
+	mLights[0].intensity = 1.0f;
+	mLightActive[0] = true;
+	mActiveLightCount = 1;
+	mSelectedLightIndex = -1;
+
+	std::ifstream file("resources/sceneData/" + sceneName + "_lightsData.json");
 
 	if (file.is_open()) {
-	
+
 		json Data = json::parse(file, nullptr, false);
-		for (int i = 0; i < Data["lights"].size(); i++) {
-		
+		//壊れたファイルや lights が無いときは、平行光源1つのままにする
+		if (Data.is_discarded() || !Data.contains("lights") || !Data["lights"].is_array()) {
+			Upload();
+			return;
+		}
+		for (int i = 0; i < (int)Data["lights"].size() && i < maxLight; i++) {
+
 			mLights[i].direction = { Data["lights"][i]["direction"][0], Data["lights"][i]["direction"][1], Data["lights"][i]["direction"][2] };
 			mLights[i].position = { Data["lights"][i]["position"][0], Data["lights"][i]["position"][1], Data["lights"][i]["position"][2] };
 			mLights[i].color = { Data["lights"][i]["color"][0], Data["lights"][i]["color"][1], Data["lights"][i]["color"][2], Data["lights"][i]["color"][3] };
@@ -148,9 +167,13 @@ void LightManager::LoadLightsFromFile(const std::string& sceneName) {
 			mLightActive[i] = true;
 			mActiveLightCount = 1 + i;
 		}
-	
+
 	}
+
+	Upload();
 }
+
+
 void LightManager::SaveLightsToFile(const std::string& sceneName) {
 
 	json data;
