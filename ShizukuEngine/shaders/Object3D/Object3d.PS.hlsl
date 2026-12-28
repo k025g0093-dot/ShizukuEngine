@@ -43,10 +43,6 @@ static const uint LIGHT_COUNT = 8;
 //関数
 float4 GetTextureColor(float2 uv)
 {
-    if (gMaterial.enableLighting == 1)
-    {
-        return float4(1.0f, 1.0f, 1.0f, 1.0f);
-    }
     return gTexture.Sample(gSampler, uv);
 }
 
