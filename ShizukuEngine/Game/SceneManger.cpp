@@ -27,6 +27,8 @@ void SceneManger::UpdateScene() {
 	}
 	/*ゲーム全体の更新処理*/
 	sceneArr[currentSceneNo]->Update(1.0f / 60.0f);
+
+
 }
 
 void SceneManger::DrawModel() {
