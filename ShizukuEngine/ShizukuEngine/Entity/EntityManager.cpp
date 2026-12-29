@@ -1,4 +1,5 @@
 #include "EntityManager.h"
+#include <algorithm>
 Entity* EntityManager::CreateEntity(const std::string& pathName) {
 
 	auto entity = std::make_unique<Entity>();
@@ -15,6 +16,8 @@ Entity* EntityManager::CloneToRuntime(const Entity& entity) {
 	auto runtimeEntity = std::make_unique<Entity>();
 	runtimeEntity->SetName(entity.GetName());
 	runtimeEntity->SetDisplayName(entity.GetDisplayName());
+	runtimeEntity->transform = entity.transform;
+	runtimeEntity->modelIndex = entity.modelIndex;
 
 
 	Entity* result = runtimeEntity.get();
@@ -38,27 +41,8 @@ void EntityManager::UpdateAll(float dt)
 		return;
 	}
 
-	for (auto& entity : mRuntimeEntities) {
-		for (const std::unique_ptr<Component>& component : entity->GetComponents()) {
-			if (!component) continue;
-
-			//if (auto* behaviour = dynamic_cast<MonoBehaviour*>(component)) {
-			//	if (!behaviour->m_isStarted) {
-			//		behaviour->Start();
-			//	}
-			//}
-		}
-
-	}
-
-	// Update
-	for (auto& entity : mRuntimeEntities) {
-		for (const std::unique_ptr<Component>& component : entity->GetComponents()) {
-			if (!component) continue;
-			component->deltaTime = dt;
-			component->Update();
-		}
-	}
+	//コンポーネントは使わないので、実行中の更新はゲーム側のコードで行う
+	(void)dt;
 
 }
 
