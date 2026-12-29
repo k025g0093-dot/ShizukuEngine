@@ -10,6 +10,7 @@
 //前方宣言
 class TextureManager;
 
+
 //モデルの読み込みと所有を行う（同じパスは2回目から読み込まずに同じ番号を返す）
 class ModelManager {
 public:
@@ -31,6 +32,12 @@ public:
     int GetModelCount() const { return static_cast<int>(mModels.size()); }
 
 
+
+    //各シーンごとのオブジェクトを保管する
+    void SaveToFile(const std::wstring&path);
+
+    void LoadToFile(const std::wstring& path);
+
 private://メンバ変数
 
     //外から借りているもの
@@ -45,4 +52,6 @@ private://メンバ変数
 
     //パス → 番号
     std::unordered_map<std::string, int> mPathToIndex;
+
+
 };

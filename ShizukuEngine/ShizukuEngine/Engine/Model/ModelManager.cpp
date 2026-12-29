@@ -3,6 +3,7 @@
 #include <fstream>
 #include <filesystem>
 #include"TextureManager/TextureManager.h"
+#include "Entity/EntityManager.h"
 
 int ModelManager::Load(const std::string& filePath) {
 
@@ -87,4 +88,11 @@ SkinnedModel* ModelManager::GetSkinned(int index)const {
 }
 
 
+//各シーンごとのオブジェクトを保管する
+void ModelManager::SaveToFile(const std::wstring& path) {
 
+}
+
+void ModelManager::LoadToFile(const std::wstring& path) {
+
+}

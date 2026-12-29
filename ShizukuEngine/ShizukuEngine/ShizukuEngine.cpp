@@ -136,6 +136,8 @@ void ShizukuEngine::OnFileDropped(const std::wstring& path) {
 
 		if (model != -1 || skinnedModel != -1) {
 
+
+
 		}
 
 	}
