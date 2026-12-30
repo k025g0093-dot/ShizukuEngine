@@ -25,7 +25,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mPlayer.Initialize(player,dancce, Vector3{ 0.0f,0.0f,0.0f });
 	mFollowCamera.Initialize(mPlayer.GetPosition());
 
-	mEngine->LoadSceneLight("GAMESCENE");
+	mEngine->LoadSceneData("GAMESCENE");
 
 }
 

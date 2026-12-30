@@ -358,6 +358,7 @@ void ImGuiViewportWindow::update(
 				const wchar_t* itemPath = (const wchar_t*)payload->Data;
 				if (onFileDrop != nullptr) {
 					onFileDrop(itemPath);
+					mEntityManager->SaveToEntityFile(mEntityManager->GetSceneName());
 				}
 			}
 			ImGui::EndDragDropTarget();
@@ -484,5 +485,49 @@ void ImGuiZmoWindow::update() {
 	if (ImGui::IsKeyPressed(ImGuiKey_T)) mCurrentGizmoOperation = ImGuizmo::TRANSLATE;
 	if (ImGui::IsKeyPressed(ImGuiKey_R)) mCurrentGizmoOperation = ImGuizmo::ROTATE;
 	if (ImGui::IsKeyPressed(ImGuiKey_S)) mCurrentGizmoOperation = ImGuizmo::SCALE;
+#endif
+}
+
+
+void ImGuiEntityWindow::update(EntityManager* entityManager) {
+#ifdef USE_IMGUI
+	mEntityManager = entityManager;
+
+	if (begin("エンティティ操作")) {
+
+
+		//メニューバー
+		if (ImGui::BeginMenuBar()) {
+			if (ImGui::BeginMenu("ライトファイル")) {
+				if (ImGui::MenuItem("現在のライトの値を保存")) {
+
+					mEntityManager->SaveToEntityFile(mEntityManager->GetSceneName());
+				}
+				ImGui::EndMenu();
+			}
+			ImGui::EndMenuBar();
+		}
+
+		for (auto& entity : mEntityManager->GetEntities()) {
+			
+			//オブジェクトの各位置関係
+			if (ImGui::CollapsingHeader("transform")) {
+				ImGui::DragFloat3("位置", &entity->transform.translate.x, 0.1f);
+				ImGui::DragFloat3("回転", &entity->transform.rotate.x, 0.01f);
+				ImGui::DragFloat3("拡大", &entity->transform.scale.x, 0.01f, 0.01f, 10.0f);
+			}
+
+			ImGui::Spacing();
+			if (ImGui::Button("オブジェクト削除")) {
+
+				mEntityManager->DestoryEntity(entity.get());
+				mEntityManager->SaveToEntityFile(mEntityManager->GetSceneName());
+				break;
+			}
+
+		}
+
+	}
+	end();
 #endif
 }

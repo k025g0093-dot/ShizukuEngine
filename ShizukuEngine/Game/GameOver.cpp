@@ -7,7 +7,7 @@ void GameOver::Initialize(ShizukuEngine* engine) {
 	mFade = std::make_unique<Fade>();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
-	mEngine->LoadSceneLight("GAMEOVER");
+	mEngine->LoadSceneData("GAMEOVER");
 
 }
 

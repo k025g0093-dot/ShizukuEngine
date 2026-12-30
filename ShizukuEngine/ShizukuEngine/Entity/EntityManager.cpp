@@ -1,5 +1,8 @@
 #include "EntityManager.h"
 #include <algorithm>
+
+using json = nlohmann::json;
+
 Entity* EntityManager::CreateEntity(const std::string& pathName) {
 
 	auto entity = std::make_unique<Entity>();
@@ -17,7 +20,7 @@ Entity* EntityManager::CloneToRuntime(const Entity& entity) {
 	runtimeEntity->SetName(entity.GetName());
 	runtimeEntity->SetDisplayName(entity.GetDisplayName());
 	runtimeEntity->transform = entity.transform;
-	runtimeEntity->SetModelIndex(entity.GetModelIndex()) ;
+	runtimeEntity->SetModelIndex(entity.GetModelIndex());
 
 
 	Entity* result = runtimeEntity.get();
@@ -34,6 +37,74 @@ void EntityManager::DestoryEntity(Entity* entity) {
 	}
 }
 
+
+void EntityManager::SaveToEntityFile(const std::string& sceneName) {
+
+	//リクエストがない場合は早期リターン
+
+	json data;
+	data["objectsData"] = json::array();
+
+	for (auto& entity : GetEntities()) {
+		json object;
+		object["modelPath"] = entity->GetName();
+		object["displayName"] = entity->GetDisplayName();
+		object["position"] = {
+			entity->transform.translate.x,
+			entity->transform.translate.y,
+			entity->transform.translate.z
+		};
+		object["rotation"] = {
+			entity->transform.rotate.x,
+			entity->transform.rotate.y,
+			entity->transform.rotate.z
+		};
+		object["scale"] = {
+			entity->transform.scale.x,
+			entity->transform.scale.y,
+			entity->transform.scale.z
+		};
+
+		data["objectsData"].push_back(object);
+	}
+	std::ofstream file("resources/sceneData/" + sceneName + "_objectsData.json");
+	file << data.dump(4);
+}
+
+
+void EntityManager::LoadToEntityFile(const std::string& sceneName) {
+
+	mSceneName = sceneName;
+	mEntities.clear();
+
+	std::ifstream file("resources/sceneData/" + sceneName + "_objectsData.json");
+	if (file.is_open()) {
+
+		json modelData = json::parse(file, nullptr, false);
+		//壊れたファイル検知
+		if (modelData.is_discarded() || !modelData.contains("objectsData")) {
+			return;
+		}
+
+		for (const auto& object : modelData["objectsData"]) {
+			std::string modelPath = object["modelPath"];
+			std::string displayName = object["displayName"];
+
+			Vector3 pos = { object["position"][0], object["position"][1], object["position"][2] };
+			Vector3 rot = { object["rotation"][0], object["rotation"][1], object["rotation"][2] };
+			Vector3 scale = { object["scale"][0], object["scale"][1], object["scale"][2] };
+
+			Entity* entity = CreateEntity(modelPath);
+			entity->SetDisplayName(displayName);
+			entity->transform.translate = pos;
+			entity->transform.rotate = rot;
+			entity->transform.scale = scale;
+		}
+	}
+}
+
+
+
 void EntityManager::UpdateAll(float dt)
 {
 
@@ -48,32 +119,32 @@ void EntityManager::UpdateAll(float dt)
 
 
 
-	void EntityManager::StartPlay() {
+void EntityManager::StartPlay() {
 
-		if (mPlayState != PlayState::editing)return;
+	if (mPlayState != PlayState::editing)return;
 
-		mRuntimeEntities.clear();
-		for (const auto& editorEntity : mEntities) {
-			CloneToRuntime(*editorEntity);
-		}
+	mRuntimeEntities.clear();
+	for (const auto& editorEntity : mEntities) {
+		CloneToRuntime(*editorEntity);
+	}
 
+	mPlayState = PlayState::playing;
+
+}
+
+void EntityManager::StopPlay() {
+	if (mPlayState == PlayState::editing)return;
+
+	mRuntimeEntities.clear();
+	mPlayState = PlayState::editing;
+}
+
+void EntityManager::PausePlay() {
+	if (mPlayState == PlayState::playing)
+		mPlayState = PlayState::paused;
+}
+
+void EntityManager::ResumePlay() {
+	if (mPlayState == PlayState::paused)
 		mPlayState = PlayState::playing;
-
-	}
-
-	void EntityManager::StopPlay() {
-		if (mPlayState == PlayState::editing)return;
-
-		mRuntimeEntities.clear();
-		mPlayState = PlayState::editing;
-	}
-
-	void EntityManager::PausePlay() {
-		if (mPlayState == PlayState::playing)
-			mPlayState = PlayState::paused;
-	}
-
-	void EntityManager::ResumePlay() {
-		if (mPlayState == PlayState::paused)
-			mPlayState = PlayState::playing;
-	}
+}

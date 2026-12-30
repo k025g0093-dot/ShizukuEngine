@@ -3,7 +3,7 @@
 void TitleScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
-	mEngine->LoadSceneLight("TITLE");
+	mEngine->LoadSceneData("TITLE");
 
 
 	//作り直すと、前の Fade は unique_ptr が自動で消す

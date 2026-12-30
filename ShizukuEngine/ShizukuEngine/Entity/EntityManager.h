@@ -1,7 +1,11 @@
 #pragma once
 #include <vector>
 #include <memory>
+#include<fstream>
 #include "Entity.h"
+#include "externals/nlohmann/json.hpp"
+
+
 class EntityManager
 {
 
@@ -17,6 +21,9 @@ public:
 		editing,//停止中
 
 	};
+
+	void SaveToEntityFile(const std::string& sceneName);
+	void LoadToEntityFile(const std::string& sceneName);
 
 	//エンティティリスト
 	using EntityList = std::vector<std::unique_ptr<Entity>>;
@@ -53,6 +60,11 @@ public:
 	}
 
 	const std::vector<std::unique_ptr<Entity>>& GetEntities()const { return mEntities; }
+
+	const bool IsSelected()const { return isSelected; }
+
+	const std::string GetSceneName()const { return mSceneName; }
+
 private://プライベート関数
 
 	Entity* CloneToRuntime(const Entity& entity);
@@ -62,7 +74,9 @@ private://プライベート変数
 	EntityList mEntities;
 	EntityList mRuntimeEntities;
 
-	PlayState mPlayState = PlayState::editing;
+	std::string mSceneName;
 
+	PlayState mPlayState = PlayState::editing;
+	bool isSelected;
 };
 

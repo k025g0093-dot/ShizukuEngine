@@ -32,7 +32,7 @@ public:
 	void SetModelIndex(int index) {
 		modelIndex = index;
 	}
-
+	const bool IsSelected()const { return isSelected; }
 private:
 
 	//ModelManagerが返したモデルの番号（保存はしない。読み込み時にパスから取り直す）
@@ -41,5 +41,5 @@ private:
 	std::string mName;
 	std::string mDisplayName;
 	char mDisplayNameBuf[128]{};
-
+	bool isSelected=false;
 };

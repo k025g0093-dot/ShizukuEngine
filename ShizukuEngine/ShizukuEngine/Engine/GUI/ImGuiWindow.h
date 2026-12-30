@@ -109,6 +109,18 @@ private:
 
 };
 
+
+//GUIで操作をするウィンドウ
+class ImGuiEntityWindow : public ImGuiUIWindow
+{
+public:
+    void update(EntityManager* entityManager);
+private:
+    EntityManager* mEntityManager = nullptr;
+};
+
+
+
 //実際のゲーム画面用のウィンドウ
 class ImGuiPlayViewportWindow : public ImGuiUIWindow
 {

@@ -361,8 +361,7 @@ public:
 	float RandomFloat(float min, float max);
 
 	//シーンごとのライトを呼び出す関数
-	void LoadSceneLight(const std::string sceneName);
-
+	void LoadSceneData(const std::string sceneName);
 
 private://ヘルパー関数など内部関数がメイン
 
@@ -374,6 +373,8 @@ private://ヘルパー関数など内部関数がメイン
 	void DrawEmitter();
 
 	void OnFileDropped(const std::wstring& path);
+
+	void SaveToEntityFile(const std::string sceneName);
 
 private://各種変数などの初期化
 
@@ -412,7 +413,7 @@ private://各種変数などの初期化
 	ImGuiContentBrowser mContentBrowser;
 	ImGuiDebugWindow mDebugWindow{};//デバック情報を載せたGUI
 	ImGuiParticleEmitter mImGuiParticleEmitter{};
-
+	ImGuiEntityWindow mImGuiEntityWindow{};
 #endif // USE_IMGUI
 
 

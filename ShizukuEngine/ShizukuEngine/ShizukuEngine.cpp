@@ -132,9 +132,9 @@ void ShizukuEngine::OnFileDropped(const std::wstring& path) {
 	}
 	else if (ext == ".obj" || ext == ".fbx" || ext == ".gltf") {
 
-		std::string dir = filePath.parent_path().string();
+
 		std::string filename = filePath.filename().string();
-		std::string modelPath = "resources/" + dir + "/" + filename;
+		std::string modelPath = "resources/" + ConvertString(filePath.generic_wstring());
 
 		int model = mModelManager.Load(modelPath);
 
@@ -354,6 +354,7 @@ void ShizukuEngine::PostDraw()
 	mCameraWindow.update(&mCamera);
 	mModelWindow.update(&mModelManager);
 	mContentBrowser.update(&mTextureManager);
+	mImGuiEntityWindow.update(&mEntityManager);
 
 	for (size_t i = 0; i < mEmitters.size(); i++) {
 		mImGuiParticleEmitter.Update(mEmitters[i].modelIndex, mEmitters[i].emitter.get());
@@ -1122,11 +1123,22 @@ float ShizukuEngine::RandomFloat(float min, float max)
 #pragma endregion 
 
 
-void ShizukuEngine::LoadSceneLight(const std::string sceneName) {
+//ライトやオブジェクトなどをシーンごとに呼び出す
+void ShizukuEngine::LoadSceneData(const std::string sceneName) {
 	//シーンのライトを呼び出す
 	mLightManager.LoadLightsFromFile(sceneName);
+
+	//シーンごとのオブジェクトを呼び出す
+	mEntityManager.LoadToEntityFile(sceneName);
+
+	for (const auto& entity : mEntityManager.GetEntities()) {
+		//エンティティにモデル番号をセット
+		entity->SetModelIndex(mModelManager.Load(entity->GetName()));
+	}
+
 }
 
+//エンティティの描画関数
 void ShizukuEngine::DrawEntity() {
 
 	for (const auto& entity : mEntityManager.GetActiveEntities()) {
@@ -1141,3 +1153,4 @@ void ShizukuEngine::DrawEntity() {
 
 	}
 }
+
