@@ -38,7 +38,6 @@ public:
 
 	void RenderPlatformWindows();
 
-	std::function<void(const std::string&)>onFileDrop = nullptr;
 
 private://プライベート関数
 

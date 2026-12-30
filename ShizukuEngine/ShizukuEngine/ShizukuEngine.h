@@ -5,16 +5,15 @@
 #include "Render/RenderRequests.h"
 #include "Render/RenderTexture.h"
 
-#include "Core/LogSistem.h"
 #include "Core/Input.h"
 #include "DirectX/DebugLayer.h"
-#include "DirectX/ComputePipeline.h"
 #include "Camera/Camera.h"
 
 //マネジャクラス
 #include "TextureManager/TextureManager.h"
 #include "Light/LightManager.h"
 #include "Model/ModelManager.h"
+#include "Entity/EntityManager.h"
 
 #include "GUI/ImGuiManager.h"
 #include "GUI/ImGuiWindow.h"
@@ -22,15 +21,16 @@
 
 //各種図形の関数が入ったヘッダ
 #include"Model/Primitive/TriangleModel.h"
-#include "Model/Sprite/Sprite.h"
 #include "Model/Primitive/Sphere.h"
 #include "Model/Primitive/Line.h"
 
+//画像
+#include "Model/Sprite/Sprite.h"
 
 #include "Particle/ParticleEmitter.h"//通常のパーティクル
 #include "Particle/GPUParticleEmitter.h"//GPU駆動式パーティクル
 #include "DeltaTaime/Clock.h"
-#include "Entity/EntityManager.h"
+
 
 //アニメーションクラス関係
 #include "Model/3DAnimation/Animation.h"
@@ -366,6 +366,8 @@ public:
 
 private://ヘルパー関数など内部関数がメイン
 
+	void DrawEntity();
+
 	//ヘルパー関数
 	const Matrix4x4& GetViewProjectionMatrix() const { return mViewProjectionMatrix; }
 
@@ -379,12 +381,12 @@ private://各種変数などの初期化
 	WinApp mWinApp{};
 	RenderRequests mRenderRequests{};
 	RenderTexture mRenderTexture{};
-	EntityManager mEntityManager{};
 
 	DebugLayer mDebugLayer{};
 	Camera mCamera{};
 	TextureManager mTextureManager{};
 	LightManager mLightManager;
+	EntityManager mEntityManager{};
 	Input mInput{};
 	std::unique_ptr<Sound>mSound{};
 

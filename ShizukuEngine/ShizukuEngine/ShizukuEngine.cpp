@@ -125,21 +125,20 @@ void ShizukuEngine::OnFileDropped(const std::wstring& path) {
 		std::string pathStr = ConvertString(path); // パスを文字列に変換する
 		OutputDebugStringA(("Texture Loaded: " + pathStr + "\n").c_str());
 	}
-	else {
+	else if(ext == ".obj" || ext == ".fbx" || ext == ".gltf"){
 
 		std::string dir = filePath.parent_path().string();
 		std::string filename = filePath.filename().string();
 		std::string modelPath = "resources/" + dir + "/" + filename;
 
 		int model = mModelManager.Load(modelPath);
-		int skinnedModel = mModelManager.LoadSkinnedModel(modelPath);
 
-		if (model != -1 || skinnedModel != -1) {
+		if (model != -1) {
 
-
-
+			Entity* entity=mEntityManager.CreateEntity(modelPath);
+			entity->SetDisplayName(filename);
+			entity->SetModelIndex(model);
 		}
-
 	}
 }
 
@@ -365,6 +364,9 @@ void ShizukuEngine::PostDraw()
 	stats.lightCount = mLightManager.GetActiveLightCount();
 	mDebugWindow.Update(stats);
 #endif // USE_IMGUI
+
+	DrawEntity();
+
 	/*マトリックスの作成*/
 	Matrix4x4 view = mCamera.GetViewMatrix();
 	Matrix4x4 proj = mCamera.GetProjectionMatrix((float)mWidth, (float)mHeight);
@@ -1120,3 +1122,17 @@ void ShizukuEngine::LoadSceneLight(const std::string sceneName) {
 	mLightManager.LoadLightsFromFile(sceneName);
 }
 
+void ShizukuEngine::DrawEntity() {
+
+	for (const auto& entity : mEntityManager.GetActiveEntities()) {
+
+		if (entity->GetModelIndex() == -1) { return; }
+
+		const TransformData& t = entity->transform;
+		DrawModel(entity->GetModelIndex(), t.translate, t.rotate, t.scale);
+
+		const Matrix4x4 world = MakeAffineMatrix(t.scale, t.rotate, t.translate);
+		CreatModelOBBCollision(entity->GetModelIndex(), world);
+
+	}
+}

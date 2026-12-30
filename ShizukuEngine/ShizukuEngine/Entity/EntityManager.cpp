@@ -17,7 +17,7 @@ Entity* EntityManager::CloneToRuntime(const Entity& entity) {
 	runtimeEntity->SetName(entity.GetName());
 	runtimeEntity->SetDisplayName(entity.GetDisplayName());
 	runtimeEntity->transform = entity.transform;
-	runtimeEntity->modelIndex = entity.modelIndex;
+	runtimeEntity->SetModelIndex(entity.GetModelIndex()) ;
 
 
 	Entity* result = runtimeEntity.get();

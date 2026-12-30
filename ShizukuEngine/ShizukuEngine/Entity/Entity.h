@@ -27,10 +27,16 @@ public:
 	//位置・回転・大きさ
 	TransformData transform = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
-	//ModelManagerが返したモデルの番号（保存はしない。読み込み時にパスから取り直す）
-	int modelIndex = -1;
+	const int GetModelIndex()const { return modelIndex; }
+
+	void SetModelIndex(int index) {
+		modelIndex = index;
+	}
 
 private:
+
+	//ModelManagerが返したモデルの番号（保存はしない。読み込み時にパスから取り直す）
+	int modelIndex = -1;
 
 	std::string mName;
 	std::string mDisplayName;
