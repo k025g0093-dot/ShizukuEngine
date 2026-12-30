@@ -191,7 +191,7 @@ std::vector<OBB>UpdateAnimationBoneOBBs(
 }
 
 
-OBB UpdateMoelOBB(const Matrix4x4 matrix, const OBB localOBB) {
+OBB UpdateModelOBB(const Matrix4x4 matrix, const OBB localOBB) {
 
 	OBB obb{};
 	Matrix4x4 localWorldMatrix{};

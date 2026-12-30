@@ -338,6 +338,11 @@ public:
 	OBB CreatModelOBBCollision(const int modelIndex, const Matrix4x4 mat);
 
 	//--------------------------------------------------------------
+	//Entityの当たり判定受け取り
+	//--------------------------------------------------------------
+	std::vector<OBB> GetEntityOBBs();
+
+	//--------------------------------------------------------------
 	//アニメーションモデルどうしのOBB判定関数
 	//--------------------------------------------------------------
 	bool IsAnimationOBBsToAnimationOBBs(const std::vector<OBB>& obb1, const std::vector<OBB>& obb2);
@@ -346,6 +351,8 @@ public:
 	//アニメーションモデルOBBと通常のOBB判定関数
 	//--------------------------------------------------------------
 	bool IsAnimationOBBToOBB(const std::vector<OBB>& obb1, const OBB& obb2);
+
+
 
 	//--------------------------------------------------------------
 	//OBBとOBBの当たり判定関数

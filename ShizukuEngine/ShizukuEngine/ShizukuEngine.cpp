@@ -1091,8 +1091,23 @@ OBB ShizukuEngine::CreatModelOBBCollision(
 ) {
 
 	OBB obb{};
-	obb = UpdateMoelOBB(mat, mModelManager.Get(modelIndex)->GetLocalOBB());
+	obb = UpdateModelOBB(mat, mModelManager.Get(modelIndex)->GetLocalOBB());
 	return obb;
+}
+
+std::vector<OBB> ShizukuEngine::GetEntityOBBs() {
+	std::vector<OBB>obbs{};
+	for (const auto& entity : mEntityManager.GetActiveEntities()) {
+
+		if (entity->GetModelIndex() == -1) { continue; }
+
+		//トランスフォーム取り出しとワールド計算
+		const TransformData& t = entity->transform;
+		const Matrix4x4 world = MakeAffineMatrix(t.scale, t.rotate, t.translate);
+
+		obbs.push_back(CreatModelOBBCollision(entity->GetModelIndex(), world));
+	}
+	return obbs;
 }
 
 #pragma endregion 
@@ -1140,17 +1155,12 @@ void ShizukuEngine::LoadSceneData(const std::string sceneName) {
 
 //エンティティの描画関数
 void ShizukuEngine::DrawEntity() {
-
 	for (const auto& entity : mEntityManager.GetActiveEntities()) {
 
 		if (entity->GetModelIndex() == -1) { return; }
 
 		const TransformData& t = entity->transform;
 		DrawModel(entity->GetModelIndex(), t.translate, t.rotate, t.scale);
-
-		const Matrix4x4 world = MakeAffineMatrix(t.scale, t.rotate, t.translate);
-		CreatModelOBBCollision(entity->GetModelIndex(), world);
-
 	}
 }
 

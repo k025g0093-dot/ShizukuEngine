@@ -18,7 +18,7 @@ std::vector<OBB>CreateAnimationBoneOBBs(const SkinnedModel& skinnedModel);
 /*ボーンの動きに応じて更新されるOBB*/
 std::vector<OBB>UpdateAnimationBoneOBBs(const SkinnedModel& skinnedModel, const Animator& animator, const Matrix4x4 matrix);
 /*モデルのOBB更新関数*/
-OBB UpdateMoelOBB(const Matrix4x4 matrix, const OBB localOBB);
+OBB UpdateModelOBB(const Matrix4x4 matrix, const OBB localOBB);
 
 OBB UpdateSocketOBBs(const int boneIndex, const Animator& animator,const Matrix4x4 matrix);
 
