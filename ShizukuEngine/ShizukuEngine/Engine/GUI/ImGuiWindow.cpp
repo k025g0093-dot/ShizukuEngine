@@ -352,12 +352,15 @@ void ImGuiViewportWindow::update(
 			ImVec4(0.0f, 0.0f, 0.0f, 0.0f)
 		);
 
+		//ドロップターゲット設定
 		if (ImGui::BeginDragDropTarget()) {
 			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
 				const wchar_t* itemPath = (const wchar_t*)payload->Data;
-				auto contentBrowser = mImGuiContentBrowser;
-				//if(contentBrowser&&contentBrowser->onFileDorop)
+				if (onFileDrop != nullptr) {
+					onFileDrop(itemPath);
+				}
 			}
+			ImGui::EndDragDropTarget();
 		}
 
 		const auto playState = mEntityManager->GetPlayState();

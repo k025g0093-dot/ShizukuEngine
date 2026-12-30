@@ -1,4 +1,6 @@
 #pragma once
+#include <functional>
+
 #include "Core/ConvertString.h"
 #include "Light/LightManager.h"
 #include "Camera/Camera.h"
@@ -96,6 +98,8 @@ public:
         RenderTexture* RenderTexture,
         EntityManager* entityManager,
         ImGuiContentBrowser* imGuiContentBrowser);
+
+    std::function<void(const std::wstring&)>onFileDrop = nullptr;
 
 private:
 

@@ -38,7 +38,6 @@ public:
 
 	void RenderPlatformWindows();
 
-
 private://プライベート関数
 
 	//ImGuiがテクスチャ用のSRVを必要としたときに呼ばれる

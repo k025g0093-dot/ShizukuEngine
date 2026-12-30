@@ -79,6 +79,11 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 		DXGI_FORMAT_R8G8B8A8_UNORM,
 		DXGI_FORMAT_UNKNOWN
 	);
+
+	mViewportWindow.onFileDrop = [this](const std::wstring& path) {
+		OnFileDropped(path);
+		};
+
 #endif // USE_IMGUI
 
 	mSound = std::make_unique<Sound>();
@@ -125,7 +130,7 @@ void ShizukuEngine::OnFileDropped(const std::wstring& path) {
 		std::string pathStr = ConvertString(path); // パスを文字列に変換する
 		OutputDebugStringA(("Texture Loaded: " + pathStr + "\n").c_str());
 	}
-	else if(ext == ".obj" || ext == ".fbx" || ext == ".gltf"){
+	else if (ext == ".obj" || ext == ".fbx" || ext == ".gltf") {
 
 		std::string dir = filePath.parent_path().string();
 		std::string filename = filePath.filename().string();
@@ -135,7 +140,7 @@ void ShizukuEngine::OnFileDropped(const std::wstring& path) {
 
 		if (model != -1) {
 
-			Entity* entity=mEntityManager.CreateEntity(modelPath);
+			Entity* entity = mEntityManager.CreateEntity(modelPath);
 			entity->SetDisplayName(filename);
 			entity->SetModelIndex(model);
 		}
