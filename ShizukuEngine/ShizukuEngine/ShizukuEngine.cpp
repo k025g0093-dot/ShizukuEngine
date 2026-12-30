@@ -1098,18 +1098,23 @@ OBB ShizukuEngine::CreatModelOBBCollision(
 std::vector<OBB> ShizukuEngine::GetEntityOBBs() {
 	std::vector<OBB>obbs{};
 	for (const auto& entity : mEntityManager.GetActiveEntities()) {
-
+		OBB obb{};
 		if (entity->GetModelIndex() == -1) { continue; }
 		//トランスフォーム取り出しとワールド計算
 		const TransformData& t = entity->transform;
-		if (t == entity->GetPrevTransformData()
-			&& entity->GetOptionalOBB().has_value()) {
-			continue;
+		Matrix4x4 world{};
+
+		//トランスフォームのデータが変わっていない場合か、そもそもOBBがない場合はOBBを作る
+		if (t != entity->GetPrevTransformData()
+			|| !entity->GetOptionalOBB().has_value()) {
+			//OBBの作成
+			world = MakeAffineMatrix(t.scale, t.rotate, t.translate);
+			obb = CreatModelOBBCollision(entity->GetModelIndex(), world);
+			entity->SetOBB(obb, t);
 		}
 
-		const Matrix4x4 world = MakeAffineMatrix(t.scale, t.rotate, t.translate);
-
-		obbs.push_back(CreatModelOBBCollision(entity->GetModelIndex(), world));
+		//OBBsの中に作ったOBBを詰めていく
+		obbs.push_back(entity->GetOptionalOBB().value());
 	}
 	return obbs;
 }

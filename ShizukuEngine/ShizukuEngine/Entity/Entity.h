@@ -33,6 +33,11 @@ public:
 
 	const std::optional<OBB>GetOptionalOBB()const { return cachedOBB; }
 
+	void SetOBB(const OBB& obb,const TransformData &transFormData) {
+		cachedOBB = obb;
+		prevTransform = transFormData;
+	}
+
 	const int GetModelIndex()const { return modelIndex; }
 
 	void SetModelIndex(int index) {
@@ -46,7 +51,7 @@ private:
 	int modelIndex = -1;
 	std::optional<OBB> cachedOBB;
 
-	const TransformData prevTransform = transform;
+	TransformData prevTransform = transform;
 
 	std::string mName;
 	std::string mDisplayName;
