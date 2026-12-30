@@ -1,7 +1,9 @@
 #pragma once
 #include <string>
 #include <cstring>
+#include<optional>
 #include "Math/Vector.h"
+#include"Collision/Sapaes.h"
 
 //コンテンツブラウザから置いたオブジェクト1つ分（保存に必要な情報だけを持つ）
 class Entity
@@ -27,16 +29,24 @@ public:
 	//位置・回転・大きさ
 	TransformData transform = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
+	const TransformData GetPrevTransformData()const { return prevTransform; }
+
+	const std::optional<OBB>GetOptionalOBB()const { return cachedOBB; }
+
 	const int GetModelIndex()const { return modelIndex; }
 
 	void SetModelIndex(int index) {
 		modelIndex = index;
+		cachedOBB.reset();
 	}
 	const bool IsSelected()const { return isSelected; }
 private:
 
 	//ModelManagerが返したモデルの番号（保存はしない。読み込み時にパスから取り直す）
 	int modelIndex = -1;
+	std::optional<OBB> cachedOBB;
+
+	const TransformData prevTransform = transform;
 
 	std::string mName;
 	std::string mDisplayName;

@@ -14,6 +14,8 @@ struct TransformData {
     Vector3 scale;
     Vector3 rotate;
     Vector3 translate;
+
+    bool operator==(const TransformData& t) const = default;
 };
 
 Matrix4x4 Add(const Matrix4x4& m1, const Matrix4x4& m2);

@@ -1100,9 +1100,13 @@ std::vector<OBB> ShizukuEngine::GetEntityOBBs() {
 	for (const auto& entity : mEntityManager.GetActiveEntities()) {
 
 		if (entity->GetModelIndex() == -1) { continue; }
-
 		//トランスフォーム取り出しとワールド計算
 		const TransformData& t = entity->transform;
+		if (t == entity->GetPrevTransformData()
+			&& entity->GetOptionalOBB().has_value()) {
+			continue;
+		}
+
 		const Matrix4x4 world = MakeAffineMatrix(t.scale, t.rotate, t.translate);
 
 		obbs.push_back(CreatModelOBBCollision(entity->GetModelIndex(), world));
@@ -1163,4 +1167,5 @@ void ShizukuEngine::DrawEntity() {
 		DrawModel(entity->GetModelIndex(), t.translate, t.rotate, t.scale);
 	}
 }
+
 

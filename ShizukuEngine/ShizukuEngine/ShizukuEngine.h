@@ -383,6 +383,8 @@ private://ヘルパー関数など内部関数がメイン
 
 	void SaveToEntityFile(const std::string sceneName);
 
+	std::optional<OBB> IsCreatEntityOBB(Entity* entity);
+	
 private://各種変数などの初期化
 
 	DX12Context mDX12Context{};
@@ -448,5 +450,7 @@ private://各種変数などの初期化
 	Vector3 mShadowCenter{};
 	int mHeight;
 	int mWidth;
+
+
 };
 
