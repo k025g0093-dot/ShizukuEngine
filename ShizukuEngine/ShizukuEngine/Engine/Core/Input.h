@@ -29,8 +29,8 @@ enum class PadButton :WORD {
 
 //RT,LTのトリガー判定用
 enum class PadTrigger {
-	Left,
-	Right,
+	LT,
+	RT,
 };
 
 class Input {
@@ -142,12 +142,12 @@ public:
 	}
 
 	float GetPadTriggerButton(PadTrigger trigger) const {
-		if (trigger == PadTrigger::Left) {
-			if (std::abs(mPadCurr.bLeftTrigger) < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
+		if (trigger == PadTrigger::LT) {
+			if (mPadCurr.bLeftTrigger < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
 			return mPadCurr.bLeftTrigger / 255.0f;
 		}
 		else {
-			if (std::abs(mPadCurr.bRightTrigger) < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
+			if (mPadCurr.bRightTrigger < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
 			return mPadCurr.bRightTrigger / 255.0f;
 		}
 	}
