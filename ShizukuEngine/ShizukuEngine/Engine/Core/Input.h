@@ -7,6 +7,32 @@
 #include <XInput.h>
 #pragma comment(lib, "xinput.lib")
 
+//パッドのEnum
+enum class PadButton :WORD {
+
+	A = XINPUT_GAMEPAD_A,
+	B = XINPUT_GAMEPAD_B,
+	X = XINPUT_GAMEPAD_X,
+	Y = XINPUT_GAMEPAD_Y,
+
+	DpadUp = XINPUT_GAMEPAD_DPAD_UP,
+	DpadDown = XINPUT_GAMEPAD_DPAD_DOWN,
+	DpadLeft = XINPUT_GAMEPAD_DPAD_LEFT,
+	DpadRight = XINPUT_GAMEPAD_DPAD_RIGHT,
+
+	Start = XINPUT_GAMEPAD_START,
+	Back = XINPUT_GAMEPAD_BACK,
+
+	LB= XINPUT_GAMEPAD_LEFT_SHOULDER,
+	RB= XINPUT_GAMEPAD_RIGHT_SHOULDER
+};
+
+//RT,LTのトリガー判定用
+enum class PadTrigger {
+	Left,
+	Right,
+};
+
 class Input {
 public:
 	void Update() {
@@ -100,19 +126,30 @@ public:
 	// パッドが接続されているか確認
 	bool IsPadConnected() const { return mIsPadConnected; }
 
-	// ボタンを「押し続けているか」 (例: XINPUT_GAMEPAD_A)
-	bool GetPadButton(WORD button)const {
-		return (mPadCurr.wButtons & button) != 0;
+	// ボタンを「押し続けているか」 (例: PadButton::A)
+	bool GetPadButton(PadButton button)const {
+		return (mPadCurr.wButtons & static_cast<WORD>(button)) != 0;
 	}
 
 	// ボタンを「押した瞬間か」
-	bool GetPadButtonDown(WORD button) const {
-		return ((mPadCurr.wButtons & button) != 0) && ((mPadPrev.wButtons & button) == 0);
+	bool GetPadButtonDown(PadButton button) const {
+		return ((mPadCurr.wButtons & static_cast<WORD>(button)) != 0) && ((mPadPrev.wButtons & static_cast<WORD>(button)) == 0);
 	}
 
 	// ボタンを「離した瞬間か」
-	bool GetPadButtonUp(WORD button)const {
-		return ((mPadCurr.wButtons & button) == 0) && ((mPadPrev.wButtons & button) != 0);
+	bool GetPadButtonUp(PadButton button)const {
+		return ((mPadCurr.wButtons & static_cast<WORD>(button)) == 0) && ((mPadPrev.wButtons & static_cast<WORD>(button)) != 0);
+	}
+
+	float GetPadTriggerButton(PadTrigger trigger) const {
+		if (trigger == PadTrigger::Left) {
+			if (std::abs(mPadCurr.bLeftTrigger) < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
+			return mPadCurr.bLeftTrigger / 255.0f;
+		}
+		else {
+			if (std::abs(mPadCurr.bRightTrigger) < XINPUT_GAMEPAD_TRIGGER_THRESHOLD) return 0.0f;
+			return mPadCurr.bRightTrigger / 255.0f;
+		}
 	}
 
 	// 左スティックの入力を取る（戻り値は -1.0f ～ 1.0f。遊びも自動計算）
@@ -165,4 +202,6 @@ private:
 	bool mIsPadConnected = false;
 	XINPUT_GAMEPAD mPadCurr = { 0 };
 	XINPUT_GAMEPAD mPadPrev = { 0 };
+
+
 };
