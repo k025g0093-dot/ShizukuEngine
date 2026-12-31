@@ -73,10 +73,16 @@ private:
 	bool isFinished = false;
 	bool mIsClear = false;
 
+	//マウスカーソル固定
+	bool mIsLocked = false;
+
 	/*エネミーの出現カウント*/
 	int mSpawnCount = 0;
 	float mSpawnTimer = 0.0f;
 	float mSpawnInterval = 2.0f;
 	const int mMaxEnemyCount = 40;
+
+
+
 };
 

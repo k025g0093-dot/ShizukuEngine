@@ -8,6 +8,8 @@ void TitleScene::Initialize(ShizukuEngine* engine) {
 
 	//作り直すと、前の Fade は unique_ptr が自動で消す
 	mFade = std::make_unique<Fade>();
+	mPhese = Phese::kFadeIn;
+
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
@@ -31,7 +33,7 @@ void TitleScene::Update(float dt) {
 		if (mEngine->GetInput().GetKeyDown(VK_SPACE)) {
 			sceneNo = GAME;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			mPhese=Phese::kFadeOut;
+			mPhese = Phese::kFadeOut;
 		}
 
 		break;
@@ -45,8 +47,6 @@ void TitleScene::Update(float dt) {
 	default:
 		break;
 	}
-
-
 
 }
 

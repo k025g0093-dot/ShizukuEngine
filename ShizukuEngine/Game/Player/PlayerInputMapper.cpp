@@ -8,13 +8,11 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt ){
 			float(input.GetKey('W') )- float(input.GetKey('S'))
 			);
 
-	const float turn = float(input.GetKey(VK_RIGHT)) - float(input.GetKey(VK_LEFT));
-
-	mAimAngle += turn * mAimTurnSpeed * dt;
-	mAimAngle = std::remainder(mAimAngle, 2.0f * std::numbers::pi_v<float>);
-
-
-	Vector3 aim{ mAimAngle ,0.0f,mAimAngle };
+	Vector3 aim(
+		float(input.GetMouseDeltaY() * 0.001f),
+		float(input.GetMouseDeltaX() * 0.001f),
+		0.0f
+	);
 
 	bool fire = false;
 	if (input.GetKey(VK_SPACE)) { fire = true; }
@@ -26,14 +24,14 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt ){
 
 		if (padMove.Length() > 0.0f) { move = padMove; }
 		if (padAim.Length() > 0.0f) { mAimAngle = std::atan2(padAim.x, padAim.z); }
-		if (input.GetPadButton(XINPUT_GAMEPAD_RIGHT_SHOULDER)) { fire = true; }
+		if (input.GetPadButton(PadButton::A)) { fire = true; }
 	}
 
 
 	PlayerCommand cmd;
 	// 斜め入力で長さ√2 にならないよう、1を超えたら1にそろえる
 	cmd.move = (move.Length() > 1.0f) ? move.Normalized() : move;
-	cmd.aim = Vector3(std::sin(mAimAngle), 0.0f, std::cos(mAimAngle));
+	cmd.aim = aim;
 	cmd.isFire = fire;
 	return cmd;
 

@@ -64,7 +64,7 @@ void ShizukuEngine::InitializeSystems(int width, int Height) {
 
 
 	/*マウス固定機能*/
-	//mInput.SetWindow(mWinApp.GetHwnd());
+	mInput.SetWindow(mWinApp.GetHwnd());
 
 
 	//ImGuiの初期化

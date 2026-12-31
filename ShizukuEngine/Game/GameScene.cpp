@@ -6,6 +6,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	//作り直すと、前の Fade は unique_ptr が自動で消す
 	mFade = std::make_unique<Fade>();
 	mFade->Initialize(mEngine);
+	mPhese = Phese::kFadeIn;
+
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
 
@@ -22,7 +24,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	mSpawnCount = 0;
 
-	mPlayer.Initialize(player,dancce, Vector3{ 0.0f,0.0f,0.0f });
+	mPlayer.Initialize(player, dancce, Vector3{ 0.0f,0.0f,0.0f });
 	mFollowCamera.Initialize(mPlayer.GetPosition());
 
 	mEngine->LoadSceneData("GAMESCENE");
@@ -33,36 +35,45 @@ void GameScene::Update(float dt) {
 
 	mFade->Update();
 
-	switch (mPhese)
-	{
-	case Phese::kFadeIn:
-
-		if (mFade->IsFinished()) {
-			mPhese = Phese::kMain;
-		}
-
-		break;
-	case Phese::kMain:
-
-		Run(dt);
-
-		if (mPlayer.GetHp() < 0) {
-			sceneNo = GAMEOVER;
-			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			mPhese = Phese::kFadeOut;
-		}
-
-		break;
-	case Phese::kFadeOut:
-
-		if (mFade->IsFinished()) {
-			isFinished = true;
-		}
-
-		break;
-	default:
-		break;
+	if (mEngine->GetInput().GetKeyDown(VK_SPACE)&& mIsLocked) {
+		mIsLocked = false;
+		mEngine->SetCursorLocked(mIsLocked);
 	}
+	else {
+		mIsLocked = true;
+		mEngine->SetCursorLocked(mIsLocked);
+	}
+
+		switch (mPhese)
+		{
+		case Phese::kFadeIn:
+
+			if (mFade->IsFinished()) {
+				mPhese = Phese::kMain;
+			}
+
+			break;
+		case Phese::kMain:
+
+			Run(dt);
+
+			if (mPlayer.GetHp() < 0) {
+				sceneNo = GAMEOVER;
+				mFade->Start(Fade::Status::FadeOut, 1.0f);
+				mPhese = Phese::kFadeOut;
+			}
+
+			break;
+		case Phese::kFadeOut:
+
+			if (mFade->IsFinished()) {
+				isFinished = true;
+			}
+
+			break;
+		default:
+			break;
+		}
 
 }
 
@@ -159,7 +170,7 @@ void GameScene::AddAllyBullet(std::unique_ptr<PlayerBullet> bullet) {
 void GameScene::SpwanEnemy() {
 	Vector3 spawnPosition{};
 	Enemy::Type type = Enemy::Type::kChase;
-	switch (mSpawnCount%4)
+	switch (mSpawnCount % 4)
 	{
 	case 0:
 		spawnPosition = { 50.0f,0.0f,50.0f };
@@ -206,7 +217,7 @@ void GameScene::SpwanMiniBoss() {
 	);
 	allyMiniBoss.push_back(std::move(newMiniBoss));
 	mSpawnCount++;
-	
+
 }
 
 /*当たり判定*/

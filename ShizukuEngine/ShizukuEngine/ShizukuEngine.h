@@ -67,9 +67,6 @@ public:
 	void PreDraw();
 	void PostDraw();
 
-	//入力取得関数
-	Input GetInput()const { return mInput; }
-
 	//--------------------------------------------------------------
 	//画像ファイル読み込み関数
 	//--------------------------------------------------------------
@@ -367,8 +364,14 @@ public:
 	//-----------------------------------ランダム関数などの便利関数-----------------------------------//
 	float RandomFloat(float min, float max);
 
-	//シーンごとのライトを呼び出す関数
+	//シーンごとのオブジェクトを呼び出す関数
 	void LoadSceneData(const std::string sceneName);
+
+	//入力取得関数（コピーではなく参照で返す）
+	const Input& GetInput()const { return mInput; }
+
+	//マウスカーソルを画面の中央に固定するか
+	void SetCursorLocked(bool locked) { mInput.SetIsCursorLocked(locked); }
 
 private://ヘルパー関数など内部関数がメイン
 
@@ -450,7 +453,6 @@ private://各種変数などの初期化
 	Vector3 mShadowCenter{};
 	int mHeight;
 	int mWidth;
-
 
 };
 

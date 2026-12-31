@@ -23,8 +23,8 @@ enum class PadButton :WORD {
 	Start = XINPUT_GAMEPAD_START,
 	Back = XINPUT_GAMEPAD_BACK,
 
-	LB= XINPUT_GAMEPAD_LEFT_SHOULDER,
-	RB= XINPUT_GAMEPAD_RIGHT_SHOULDER
+	LB = XINPUT_GAMEPAD_LEFT_SHOULDER,
+	RB = XINPUT_GAMEPAD_RIGHT_SHOULDER
 };
 
 //RT,LTのトリガー判定用
@@ -40,24 +40,18 @@ public:
 		memcpy(mKeysPrev, mKeysCurr, 256);
 		GetKeyboardState(mKeysCurr);
 
-		//if (GetKeyDown(VK_CONTROL)) {
-		//	mIsCursorFree = (!mIsCursorFree) ? true : false;
+		if (mIsCursorLocked && IsWindowActive()) {
+			GetCursorPos(&mPoint);
 
-		//	(!mIsCursorFree) ? HideCursor() : ShowCursorAgain();
+			mMouseDeltaX = mPoint.x - mMouseX;
+			mMouseDeltaY = mPoint.y - mMouseY;
 
-		//	mMouseDeltaX = 0;
-		//	mMouseDeltaY = 0;
-		//}
-
-		//if (!mIsCursorFree) {
-		//	// --- マウス ---
-		//	GetCursorPos(&mPoint);
-
-		//	mMouseDeltaX = mPoint.x - mMouseX;
-		//	mMouseDeltaY = mPoint.y - mMouseY;
-
-		//	RecenterCursor();
-		//}
+			RecenterCursor();
+		}
+		else {
+			mMouseDeltaX = 0;
+			mMouseDeltaY = 0;
+		}
 
 		// --- ゲームパッド (追加) ---
 		mPadPrev = mPadCurr; // 前フレームの状態を保存
@@ -110,6 +104,26 @@ public:
 		SetCursorPos((int)mPoint.x, (int)mPoint.y);
 		mMouseX = mPoint.x;
 		mMouseY = mPoint.y;
+	}
+
+	void SetIsCursorLocked(bool locked) {
+		//同じ値なら何もしない（カーソルの表示は回数で管理されているため、毎回呼ばない）
+		if (mIsCursorLocked == locked) { return; }
+		mIsCursorLocked = locked;
+
+		if (mIsCursorLocked) {
+			HideCursor();
+			//固定した瞬間に、前の位置との差が大きな移動量にならないよう、先に中央へ置く
+			RecenterCursor();
+		}
+		else {
+			ShowCursorAgain();
+		}
+	}
+
+	//ゲームのウィンドウが一番手前にあるか
+	bool IsWindowActive() const {
+		return mhwnd != nullptr && GetForegroundWindow() == mhwnd;
 	}
 
 	void HideCursor() {
@@ -193,7 +207,8 @@ private:
 	int mMouseDeltaX = 0;
 	int mMouseDeltaY = 0;
 
-	bool mIsCursorFree = false;
+
+	bool mIsCursorLocked = false;
 
 	HWND mhwnd = nullptr;
 	POINT mPoint;
